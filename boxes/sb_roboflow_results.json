@@ -1,0 +1,11 @@
+{"note": "40 queries per model (stratified: 14 odinw1 / 13 refcocom / 13 rf100vl, seed 0). Transcribed from console output; the prediction JSONLs were lost when the session scratchpad was wiped. A later 150-query extension was started but its outputs were lost too. owlv2 not scored: hosted endpoint takes visual exemplars only (always empty).",
+ "metrics": {
+  "sam3":            {"acc50":0.650,"acc75":0.575,"miou":0.615,"auroc":0.907,"ece":0.186,"no_box":0.200,"odinw1":[0.929,0.856],"refcocom":[0.692,0.657],"rf100vl":[0.308,0.314]},
+  "yolo_world":      {"acc50":0.475,"acc75":0.425,"miou":0.455,"auroc":0.797,"ece":0.254,"no_box":0.100,"odinw1":[0.643,0.585],"refcocom":[0.538,0.509],"rf100vl":[0.231,0.262]},
+  "grounding_dino":  {"acc50":0.275,"acc75":0.275,"miou":0.274,"auroc":0.997,"ece":0.067,"no_box":0.625,"odinw1":[0.643,0.609],"refcocom":[0.077,0.074],"rf100vl":[0.077,0.114],"http500":5},
+  "florence-2-large":{"acc50":0.550,"acc75":0.525,"miou":0.551,"auroc":0.5,"ece":0.450,"no_box":0.0,"odinw1":[0.857,0.828],"refcocom":[0.615,0.560],"rf100vl":[0.154,0.243]},
+  "qwen3_5-2b":      {"acc50":0.725,"acc75":0.600,"miou":0.656,"auroc":0.5,"ece":0.275,"no_box":0.0,"odinw1":[0.857,0.716],"refcocom":[1.0,0.947],"rf100vl":[0.308,0.302]},
+  "qwen3_5-4b":      {"acc50":0.725,"acc75":0.625,"miou":0.679,"auroc":0.5,"ece":0.275,"no_box":0.0,"odinw1":[1.0,0.854],"refcocom":[1.0,0.942],"rf100vl":[0.154,0.229]},
+  "qwen3vl-2b-instruct":{"acc50":0.725,"acc75":0.425,"miou":0.605,"auroc":0.5,"ece":0.275,"no_box":0.0,"odinw1":[0.929,0.736],"refcocom":[1.0,0.837],"rf100vl":[0.231,0.231]}
+ },
+ "per_source_fields": "[acc50, miou]; lmm models have no score (confidence constant, AUROC 0.5)"}

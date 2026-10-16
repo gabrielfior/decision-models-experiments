@@ -2,21 +2,24 @@
 
   run    : python boxes/sb_roboflow.py run MODEL --n 40 --out preds_MODEL.jsonl [--cache sb_bench.parquet] [--per-source]
            MODEL in yolo_world | grounding_dino | owlv2 | sam3 | lmm:<model_id>
+           (lmm: florence-2-base/large phrase grounding, qwen3_5-0.8b/2b/4b, qwen3vl-2b-instruct, 0-1000 grid JSON; no score -> conf 1.0,
+            first box wins. owlv2 hosted endpoint takes only visual exemplars (training_data), not text -> always empty here.)
            Samples n queries (stratified across sources, seed 0; --skip-first-k to continue after an earlier run),
            takes the highest-confidence box per query, appends {id, box(xyxy px), confidence, n_dets, time} to the JSONL
            (resumable; ids already present are skipped). One HTTP call per query.
   score  : python boxes/sb_roboflow.py score preds_MODEL.jsonl [more.jsonl ...]   -> metrics via sb_bench.score
 ROBOFLOW_API_KEY is read from the environment or the repo .env; never printed.
 Thresholds are set very low so that a box is nearly always returned (we take top-1 anyway): yolo_world confidence .001,
-grounding_dino box_threshold/text_threshold .01, owlv2 confidence .001, sam3 output_prob_thresh .01 (mask polygon -> bbox).
+grounding_dino box_threshold/text_threshold .1 (env DINO_THR; .01 caused HTTP 500), owlv2 confidence .001, sam3 output_prob_thresh .01 (mask polygon -> bbox).
 """
-import argparse, base64, collections, io, json, os, random, sys, time, urllib.request, urllib.error
+import argparse, base64, collections, io, json, os, random, re, sys, time, urllib.request, urllib.error
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sb_bench
 
 BASE = "https://infer.roboflow.com"
 MAX_SIDE = 1600
+DINO_THR = float(os.environ.get("DINO_THR", "0.1"))  # 0.01 gave HTTP 500s; 0.1 used for reported run
 
 
 def api_key():
@@ -77,7 +80,8 @@ def call(model, b64, query, key):
     if model == "yolo_world":
         r = post("/yolo_world/infer", {"image": img, "text": [query], "yolo_world_version_id": "l", "confidence": 0.001}, key)
     elif model == "grounding_dino":
-        r = post("/grounding_dino/infer", {"image": img, "text": [query], "box_threshold": 0.01, "text_threshold": 0.01}, key)
+        r = post("/grounding_dino/infer", {"image": img, "text": [query.lower()],  # capitalised queries (e.g. "Bus") give HTTP 500
+                                               "box_threshold": DINO_THR, "text_threshold": DINO_THR}, key)
     elif model == "owlv2":
         r = post("/owlv2/infer", {"image": img, "training_data": [], "text": [query], "confidence": 0.001}, key)
     elif model == "sam3":
@@ -92,6 +96,25 @@ def call(model, b64, query, key):
                 bx = _poly_box(m) if isinstance(m, list) else None
                 if bx:
                     out.append((bx, p["confidence"]))
+        return out
+    elif model.startswith("lmm:"):
+        mid = model[4:]
+        if mid.startswith("florence"):
+            r = post("/infer/lmm", {"image": img, "model_id": mid, "prompt": "<CAPTION_TO_PHRASE_GROUNDING>" + query}, key)
+            if "_error" in r:
+                return r["_error"]
+            bb = r["response"]["<CAPTION_TO_PHRASE_GROUNDING>"]["bboxes"]
+            return [(list(map(float, bx)), 1.0 - 1e-3 * i) for i, bx in enumerate(bb)]  # no score: first box wins
+        prompt = (f'Locate the {query} in the image. Output its bounding box as JSON: [{{"bbox_2d":[x1,y1,x2,y2],"label":"{query}"}}]')
+        r = post("/infer/lmm", {"image": img, "model_id": mid, "prompt": prompt, "max_new_tokens": 300}, key)
+        if "_error" in r:
+            return r["_error"]
+        W, H = r["image"]["width"], r["image"]["height"]
+        out = []
+        for m in re.finditer(r"\[\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\]", str(r["response"])):
+            v = [float(x) for x in m.groups()]  # 0-1000 grid
+            if v[2] > v[0] and v[3] > v[1]:
+                out.append(([v[0] / 1000 * W, v[1] / 1000 * H, v[2] / 1000 * W, v[3] / 1000 * H], 1.0 - 1e-3 * len(out)))
         return out
     else:
         raise SystemExit("unknown model " + model)

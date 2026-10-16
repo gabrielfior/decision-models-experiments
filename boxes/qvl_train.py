@@ -16,8 +16,9 @@ def main(argv, on_save=None):
     import argparse
     ap = argparse.ArgumentParser(); ap.add_argument("--model", default="Qwen/Qwen3-VL-2B-Instruct"); ap.add_argument("--dst", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--maxpx", type=int, default=448 * 448)
     a, rest = ap.parse_known_args(argv)
-    Q.patch(a.model, 448 * 448)
+    Q.patch(a.model, a.maxpx)
     D.answer_text = answer_text
     import train_lora as T
     T.main(["--data", a.dst, "--out", a.out, *rest], on_save=on_save)

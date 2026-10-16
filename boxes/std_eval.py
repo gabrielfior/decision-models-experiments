@@ -70,6 +70,9 @@ def gen_main(argv=None, on_progress=None):
     ap.add_argument("--adapter", default=""); ap.add_argument("--shard", type=int, default=0); ap.add_argument("--nshards", type=int, default=1)
     ap.add_argument("--limit", type=int, default=0); ap.add_argument("--bs", type=int, default=32)
     ap.add_argument("--max-minutes", type=float, default=0); ap.add_argument("--device", default="cuda")
+    ap.add_argument("--rep-pen", type=float, default=1.0, help="repetition penalty on GENERATED tokens only (prompt/labels unpenalised)")
+    ap.add_argument("--max-new", type=int, default=0)
+    ap.add_argument("--ids-file", default="", help="json list of item ids to restrict to (e.g. baseline-truncated items)")
     a = ap.parse_args(argv)
     import torch
     from PIL import Image
@@ -81,6 +84,8 @@ def gen_main(argv=None, on_progress=None):
     items.sort(key=lambda r: (len(r["categories"]), len(r["bboxes"]), r["id"]))
     if a.limit:                                    # stratified smoke subset: every k-th item of the sorted order
         items = items[::max(1, len(items) // a.limit)][:a.limit]
+    if a.ids_file:
+        keep = set(json.load(open(a.ids_file))); items = [r for r in items if r["id"] in keep]
     items = items[a.shard::a.nshards]
     done = set()
     if os.path.exists(a.out):
@@ -106,6 +111,15 @@ def gen_main(argv=None, on_progress=None):
             self.v.append((-torch.logsumexp(s - s.max(-1, keepdim=True).values, -1)).cpu())
             return scores
 
+    class RP(LogitsProcessor):                      # HF's repetition_penalty also penalises prompt tokens (= the label words): generated-only here
+        def __init__(self, n0, pen): self.n0, self.pen = n0, pen
+        def __call__(self, ids, scores):
+            g = ids[:, self.n0:]
+            if g.shape[1] == 0: return scores
+            sel = scores.gather(1, g)
+            scores.scatter_(1, g, torch.where(sel > 0, sel / self.pen, sel * self.pen))
+            return scores
+
     f = open(a.out, "a")
     t0 = time.time()
     for s in range(0, len(items), a.bs):
@@ -122,8 +136,9 @@ def gen_main(argv=None, on_progress=None):
         assert (enc["attention_mask"][:, -1] == 1).all(), "padding is not left"
         enc = {k: v.to(a.device) for k, v in enc.items()}
         lp = LP()
+        procs = ([RP(enc["input_ids"].shape[1], a.rep_pen)] if a.rep_pen != 1.0 else []) + [lp]
         with torch.no_grad():
-            out = model.generate(**enc, max_new_tokens=MAX_NEW, do_sample=False, logits_processor=LogitsProcessorList([lp]))
+            out = model.generate(**enc, max_new_tokens=a.max_new or MAX_NEW, do_sample=False, logits_processor=LogitsProcessorList(procs))
         seq = out[:, enc["input_ids"].shape[1]:].cpu()
         lpm = torch.stack(lp.v, 1) if lp.v else torch.zeros(len(ch), 0)
         for r, ids, l in zip(ch, seq, lpm):

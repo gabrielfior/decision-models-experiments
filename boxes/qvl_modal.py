@@ -17,17 +17,27 @@ app = modal.App("boxes-qvl", image=image)
 STD, RUNS = f"{V}/boxes/std", f"{V}/boxes/runs"
 
 
-@app.function(gpu=GPU, volumes={V: VOL}, timeout=int(1.5 * 3600), cpu=8, memory=32768)
-def _train(name: str, model: str, argv: list[str]):
+@app.function(volumes={V: VOL}, timeout=3 * 3600, cpu=4, memory=16384)
+def _build(dst: str, shards: int, maxpx: int):
+    import sys
+    sys.path.insert(0, "/root/boxes")
+    import data as D, std_train
+    D.MAX_PIXELS = maxpx
+    std_train.main(["build", "--dst", f"{V}/boxes/{dst}", "--shards", str(shards)])
+    VOL.commit()
+
+
+@app.function(gpu=GPU, volumes={V: VOL}, timeout=int(5 * 3600), cpu=8, memory=32768)
+def _train(name: str, model: str, argv: list[str], data: str = "data_std_coco", maxpx: int = 448 * 448):
     import sys
     sys.path.insert(0, "/root/boxes")
     import qvl_train
-    qvl_train.main(["--model", model, "--dst", f"{V}/boxes/data_std_coco", "--out", f"{RUNS}/{name}", *argv], on_save=VOL.commit)
+    qvl_train.main(["--model", model, "--dst", f"{V}/boxes/{data}", "--out", f"{RUNS}/{name}", "--maxpx", str(maxpx), *argv], on_save=VOL.commit)
     VOL.commit()
 
 
 @app.function(gpu=GPU, volumes={V: VOL}, timeout=int(1.25 * 3600), cpu=8, memory=32768)
-def _eval(tag: str, model: str, maxpx: int, adapter: str, shard: int, nshards: int, limit: int, bs: int, max_minutes: float):
+def _eval(tag: str, model: str, maxpx: int, adapter: str, shard: int, nshards: int, limit: int, bs: int, max_minutes: float, rep_pen: float = 1.0, ids_file: str = ""):
     import sys
     sys.path.insert(0, "/root/boxes")
     import qvl_eval, std_eval
@@ -36,6 +46,10 @@ def _eval(tag: str, model: str, maxpx: int, adapter: str, shard: int, nshards: i
     os.makedirs(f"{STD}/{tag}", exist_ok=True)
     argv = ["--parquet", f"{STD}/odinw.parquet", "--out", f"{STD}/{tag}/preds_{shard}.jsonl", "--shard", str(shard),
             "--nshards", str(nshards), "--bs", str(bs), "--limit", str(limit), "--max-minutes", str(max_minutes)]
+    if rep_pen != 1.0:
+        argv += ["--rep-pen", str(rep_pen)]
+    if ids_file:
+        argv += ["--ids-file", f"{V}/{ids_file}"]
     if adapter:
         argv += ["--adapter", f"{V}/{adapter}"]
     std_eval.gen_main(argv, on_progress=VOL.commit)
@@ -43,12 +57,19 @@ def _eval(tag: str, model: str, maxpx: int, adapter: str, shard: int, nshards: i
 
 
 @app.local_entrypoint()
-def train(name: str, model: str = "Qwen/Qwen3-VL-2B-Instruct", epochs: float = 1.5, max_minutes: float = 80, extra: str = ""):
-    _train.remote(name, model, ["--epochs", str(epochs), "--max-minutes", str(max_minutes), "--bs", "8", "--merger", "--grad-ckpt",
-                                "--save-every", "300", *extra.split()])
+def build(dst: str = "data_qvl_coco768", shards: int = 4, maxpx: int = 768 * 768):
+    _build.remote(dst, shards, maxpx)
+
+
+@app.local_entrypoint()
+def train(name: str, model: str = "Qwen/Qwen3-VL-2B-Instruct", epochs: float = 1.5, max_minutes: float = 80, extra: str = "",
+          data: str = "data_std_coco", maxpx: int = 448 * 448, merger: bool = True, max_steps: int = 0):
+    _train.remote(name, model, ["--epochs", str(epochs), "--max-minutes", str(max_minutes), "--bs", "8", *(["--merger"] if merger else []),
+                                "--grad-ckpt", "--save-every", "300", *(["--max-steps", str(max_steps)] if max_steps else []), *extra.split()],
+                  data, maxpx)
 
 
 @app.local_entrypoint()
 def evaluate(tag: str, model: str = "Qwen/Qwen3-VL-2B-Instruct", maxpx: int = 448 * 448, adapter: str = "", nshards: int = 4,
-             limit: int = 0, bs: int = 32, max_minutes: float = 45):
-    list(_eval.starmap([(tag, model, maxpx, adapter, i, nshards, limit, bs, max_minutes) for i in range(nshards)]))
+             limit: int = 0, bs: int = 32, max_minutes: float = 45, rep_pen: float = 1.0, ids_file: str = ""):
+    list(_eval.starmap([(tag, model, maxpx, adapter, i, nshards, limit, bs, max_minutes, rep_pen, ids_file) for i in range(nshards)]))

@@ -102,7 +102,7 @@ def train(argv=None, on_save=None):
     ap.add_argument("--maxside", type=int, default=448); ap.add_argument("--device", default="cuda"); ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--max-steps", type=int, default=0); ap.add_argument("--max-minutes", type=float, default=0); ap.add_argument("--max-examples", type=int, default=0)
     ap.add_argument("--save-every", type=int, default=300); ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--grad-ckpt", action="store_true")
+    ap.add_argument("--grad-ckpt", action="store_true"); ap.add_argument("--model", default=M.MODEL)
     a = ap.parse_args(argv)
     import torch
     from PIL import Image
@@ -111,7 +111,7 @@ def train(argv=None, on_save=None):
     rows = [json.loads(l) for l in open(os.path.join(a.data, "train.jsonl"))]
     if a.max_examples:
         rows = rows[:a.max_examples]
-    proc, model = M.load(a.device, a.layers)
+    proc, model = M.load(a.device, a.layers, model_id=a.model)
     if a.grad_ckpt:
         model.trunk.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False}); model.trunk.enable_input_require_grads()
     lora = [p for p in model.trunk.parameters() if p.requires_grad]

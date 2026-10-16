@@ -9,7 +9,7 @@ import json, math, os, random
 import torch, torch.nn as nn, torch.nn.functional as F
 
 MODEL = "Qwen/Qwen3-VL-2B-Instruct"
-LM_TARGETS = r".*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)"
+LM_TARGETS = r".*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj|in_proj_qkv|in_proj_z|out_proj)"
 MERGER_TARGETS = r".*visual\.merger\.linear_fc[12]"
 BOX_TOKEN = "<|box_start|>"
 

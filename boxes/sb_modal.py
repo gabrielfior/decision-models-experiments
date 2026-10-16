@@ -63,7 +63,7 @@ def _finish(sb_bench, rows, preds, tag):
 
 
 @app.function(gpu=EGPU, volumes={V: VOL}, timeout=int(1.5 * 3600), cpu=8, memory=32768)
-def _eval(tag: str, run: str, maxside: int, limit: int, bs: int, layers: int):
+def _eval(tag: str, run: str, maxside: int, limit: int, bs: int, layers: int, model_id: str = "Qwen/Qwen3-VL-2B-Instruct"):
     import io, json, sys, time
     sys.path.insert(0, "/root/boxes")
     import torch
@@ -72,7 +72,7 @@ def _eval(tag: str, run: str, maxside: int, limit: int, bs: int, layers: int):
     VOL.reload()
     sb_bench, rows = _bench_rows(limit)
     layers = layers or json.load(open(f"{RUNS}/{run}/run.json")).get("layers", 0)
-    proc, model = M.load("cuda", layers, adapter=f"{RUNS}/{run}/adapter", train=False)
+    proc, model = M.load("cuda", layers, model_id=model_id, adapter=f"{RUNS}/{run}/adapter", train=False)
     model.heads.load_state_dict(torch.load(f"{RUNS}/{run}/heads.pt", map_location="cpu"))
     model.eval()
     byid = {r["id"]: r for r in rows}
@@ -142,17 +142,17 @@ def build(shards: int = 4, max_ref: int = 14000, max_cat: int = 9000):
 
 @app.local_entrypoint()
 def train(name: str, layers: int = 0, epochs: float = 1.0, bs: int = 16, lr: float = 1.5e-4, head_lr: float = 1e-3, maxside: int = 448,
-          max_minutes: float = 70, max_steps: int = 0):
+          max_minutes: float = 70, max_steps: int = 0, model: str = "Qwen/Qwen3-VL-2B-Instruct"):
     argv = ["--layers", str(layers), "--epochs", str(epochs), "--bs", str(bs), "--lr", str(lr), "--head-lr", str(head_lr),
-            "--maxside", str(maxside), "--max-minutes", str(max_minutes), "--save-every", "300"]
+            "--maxside", str(maxside), "--max-minutes", str(max_minutes), "--save-every", "300", "--model", model]
     if max_steps:
         argv += ["--max-steps", str(max_steps)]
     _train.remote(name, argv)
 
 
 @app.local_entrypoint()
-def evaluate(tag: str, run: str, maxside: int = 448, limit: int = 0, bs: int = 32, layers: int = 0):
-    _eval.remote(tag, run, maxside, limit, bs, layers)
+def evaluate(tag: str, run: str, maxside: int = 448, limit: int = 0, bs: int = 32, layers: int = 0, model: str = "Qwen/Qwen3-VL-2B-Instruct"):
+    _eval.remote(tag, run, maxside, limit, bs, layers, model)
 
 
 @app.local_entrypoint()

@@ -1,7 +1,7 @@
 {
- "metered": 544.0,
+ "metered": 566.5,
  "stop": 627,
- "updated": "2026-10-16 (all three trunks done)",
+ "updated": "2026-10-16 (Clef 2-epoch run done)",
  "log": [
   {
    "date": "2026-10-16",
@@ -37,6 +37,20 @@
    "what": "Bins-head runs A/B/C scored on the main benchmark and Ref-L4 (448px)",
    "cost": "~$2",
    "status": "done"
+  },
+  {
+   "date": "2026-10-16",
+   "step": "Clef-flash plain bins, 2 epochs",
+   "what": "Zero-shot discipline, data_train2, 7,750 steps (181 min); scored plain, and with one crop-refine pass (model not trained on crops) plus pass-1/pass-2 confidence combinations",
+   "cost": "~$11",
+   "status": "done"
+  },
+  {
+   "date": "2026-10-16",
+   "step": "Clef-flash in-domain (NOT zero-shot)",
+   "what": "data_train2 + RF100-VL train-split images, crop augmentation 0.5, 2 epochs",
+   "cost": "running",
+   "status": "training"
   }
  ],
  "models": [
@@ -97,6 +111,27 @@
    "kind": "run",
    "main": "bins9_C",
    "rl4": "rl4_bins9_C"
+  },
+  {
+   "key": "Ae2",
+   "label": "A bins head, 2 epochs",
+   "kind": "run",
+   "main": "A_e2",
+   "rl4": "rl4_A_e2"
+  },
+  {
+   "key": "Ae2r",
+   "label": "A 2 epochs + crop-refine (conf pass 2)",
+   "kind": "run",
+   "main": "A_e2_r1",
+   "rl4": "rl4_A_e2_r1"
+  },
+  {
+   "key": "Ae2g",
+   "label": "A 2 epochs + crop-refine (conf geo-mean of passes)",
+   "kind": "run",
+   "main": "A_e2_r1_cgeo",
+   "rl4": "rl4_A_e2_r1_cgeo"
   }
  ],
  "extra_rows": [

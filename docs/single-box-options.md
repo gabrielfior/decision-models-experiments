@@ -55,3 +55,17 @@ Expect metered cost ≈ 1.5–2× these estimates (observed). Total ≈ $25–40
 - Dual-head / token-vs-regression grounding: https://arxiv.org/pdf/2512.08881
 - Design space of grounding in MLLMs: https://arxiv.org/html/2508.08066v1
 - Decision-model recipe: https://arxiv.org/abs/2610.17205
+
+## D. Reference architecture: Strands Decider (added 2026-10-16)
+Sources: `strands-labs/strands-decider` `docs/architecture.md` and `docs/vision.md` (no separate AWS blog post located; secondary coverage agrees). Details:
+- Torso: Qwen3.5-2B-Base, LM head removed, 24 layers (18 Gated DeltaNet + 6 full attention), bf16, causal attention untouched; rank-16 LoRA on both layer types.
+- Pointer head (~1M params, fp32): query = hidden state at the `<answer>` position; keys = hidden state at the last token of each option line; `logit_k = <q, k>/sqrt(256)`; masked softmax. No per-option parameters; label sets change without retraining (limit 255 options).
+- Prompt: `<state>`, typed `<question>`, numbered `<options>`, `<answer>`. Option order reshuffled each example/epoch (order sensitivity ≈ 0.016 because options attend causally to earlier ones).
+- Confidence: choice `(N·p_max − 1)/(N − 1)`; score `1 − σ/σ_max`; temperature fitted on a calibration split; routing bands 0.9 act / 0.5 confirm.
+- Loss: CE (+10% adjacent-level smoothing for scores), KL to the frozen torso with adapter off (w 0.3), KL to a frozen Qwen3.5-4B teacher on multi-step rows (w 1.0).
+- Vision (already shipped): Qwen3.5 ViT (~331M params, 0.66 GB bf16) kept with `--vision`; images placed in `<state>` as `<|vision_start|><|image_pad|>…<|vision_end|>` before the text, explicit M-RoPE positions, longer side ≤ 448px (196 tokens square), ≤ 4 images, prefix cache encodes image once. v19's adapter was trained on text only and remapped; `Mapika/decider-2b-vision` is the image-trained comparison (NaturalBench .784 v19 vs .794; ECE .014 vs .080; POPE .877 vs .860). Without the image all systems drop to chance but keep high confidence. No bounding-box/localisation support.
+
+Implications: (a) option 6 — **pointer head over candidate boxes** (proposer → K candidates as options + "none" → pointer picks one) reuses the whole trained decider stack; (b) option 3 can reuse the pointer readout with keys taken from image-token states; (c) copy the calibration recipe; (d) add a "missing image" confidence check.
+
+## E. Roboflow inference for comparison (added 2026-10-16)
+`ROBOFLOW_API_KEY` in repo `.env` authenticates (workspace `gabriel-fior`). Hosted base URL `https://infer.roboflow.com` exposes (from its OpenAPI): `/yolo_world/infer`, `/grounding_dino/infer`, `/owlv2/infer`, `/sam3/concept_segment`, `/infer/lmm`, plus CLIP/SAM/depth. One-image smoke test (PascalVOC person, query "person", script `scratchpad/bm/rf_smoke.py`): YOLO-World-L → 1 box, conf 0.96; Grounding DINO SwinT-OGC → 1 box, conf ~0.52; OWLv2 → empty (parameters not worked out). Not tried: SAM 3, LMM models. Credits per call unchecked. Plan step E0b: run these on the one-box benchmarks (top-confidence box per query) as zero-shot comparison and as candidate proposers for option 6. Serverless limits for heavy models (Florence-2, SAM 2) are reported on a secondary mirror — verify on docs.roboflow.com.

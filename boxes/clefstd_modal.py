@@ -21,10 +21,8 @@ STD, RUNS = f"{V}/boxes/clefstd", f"{V}/boxes/runs"
 def _train(name: str, argv: list[str]):
     import sys
     sys.path.insert(0, "/root/boxes")
-    import train_lora as T
-    T.MODEL = "Cloudflare/clef-flash"
-    import std_train
-    std_train.main(["train", "--dst", f"{V}/boxes/data_std_coco", "--out", f"{RUNS}/{name}", *argv], on_save=VOL.commit)
+    import clefstd_train
+    clefstd_train.main(["--data", f"{V}/boxes/data_std_coco", "--out", f"{RUNS}/{name}", *argv], on_save=VOL.commit)
     VOL.commit()
 
 
@@ -44,12 +42,8 @@ def _eval(tag: str, adapter: str, shard: int, nshards: int, limit: int, bs: int,
 
 
 @app.local_entrypoint()
-def train(name: str = "clefstd_coco", epochs: float = 1.5, max_minutes: float = 150, max_steps: int = 0, gc: int = 1, bs: int = 8, extra: str = ""):
-    argv = ["--epochs", str(epochs), "--max-minutes", str(max_minutes), "--bs", str(bs), "--merger", "--save-every", "300", *extra.split()]
-    if gc:
-        argv.append("--grad-ckpt")
-    if max_steps:
-        argv += ["--max-steps", str(max_steps)]
+def train(name: str = "clefstd_coco", epochs: float = 1.2, max_minutes: float = 150, extra: str = ""):
+    argv = ["--epochs", str(epochs), "--max-minutes", str(max_minutes), *extra.split()]
     _train.remote(name, argv)
 
 

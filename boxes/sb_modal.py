@@ -49,11 +49,11 @@ def _train(name: str, argv: list[str], data: str = "data_train"):
     VOL.commit()
 
 
-def _bench_rows(limit):
+def _bench_rows(limit, bench="sb_bench.parquet"):
     import sys
     sys.path.insert(0, "/root/boxes")
     import sb_bench
-    rows = sb_bench.load_cache(BENCH)
+    rows = sb_bench.load_cache(f"{SB}/{bench}")
     if limit:
         import random
         random.Random(0).shuffle(rows); rows = sorted(rows[:limit], key=lambda r: r["id"])
@@ -73,14 +73,14 @@ def _finish(sb_bench, rows, preds, tag):
 
 
 @app.function(gpu=EGPU, volumes={V: VOL}, timeout=int(1.5 * 3600), cpu=8, memory=32768)
-def _eval(tag: str, run: str, maxside: int, limit: int, bs: int, layers: int, model_id: str = "Qwen/Qwen3-VL-2B-Instruct", refine: int = 0):
+def _eval(tag: str, run: str, maxside: int, limit: int, bs: int, layers: int, model_id: str = "Qwen/Qwen3-VL-2B-Instruct", refine: int = 0, bench: str = "sb_bench.parquet"):
     import io, json, sys, time
     sys.path.insert(0, "/root/boxes")
     import torch
     from PIL import Image
     import sb_model as M, sb_train
     VOL.reload()
-    sb_bench, rows = _bench_rows(limit)
+    sb_bench, rows = _bench_rows(limit, bench)
     rj = json.load(open(f"{RUNS}/{run}/run.json"))
     layers = layers or rj.get("layers", 0)
     proc, model = M.load("cuda", layers, model_id=model_id, head=rj.get("head", "reg"), adapter=f"{RUNS}/{run}/adapter", train=False)
@@ -110,7 +110,7 @@ ZS_PROMPT = ("Locate: {q}. Output exactly one bounding box for it as JSON: [{{\"
 
 
 @app.function(gpu=EGPU, volumes={V: VOL}, timeout=int(1.5 * 3600), cpu=8, memory=32768)
-def _zeroshot(tag: str, model_id: str, maxside: int, limit: int, bs: int):
+def _zeroshot(tag: str, model_id: str, maxside: int, limit: int, bs: int, bench: str = "sb_bench.parquet"):
     import io, re, sys, time
     sys.path.insert(0, "/root/boxes")
     import torch
@@ -118,7 +118,7 @@ def _zeroshot(tag: str, model_id: str, maxside: int, limit: int, bs: int):
     from transformers import AutoModelForImageTextToText, AutoProcessor
     import sb_model as M
     VOL.reload()
-    sb_bench, rows = _bench_rows(limit)
+    sb_bench, rows = _bench_rows(limit, bench)
     proc = AutoProcessor.from_pretrained(model_id)
     tok = proc.tokenizer
     model = AutoModelForImageTextToText.from_pretrained(model_id, dtype=torch.bfloat16).to("cuda").eval()
@@ -176,10 +176,10 @@ def train(name: str, layers: int = 0, epochs: float = 1.0, bs: int = 16, lr: flo
 
 
 @app.local_entrypoint()
-def evaluate(tag: str, run: str, maxside: int = 448, limit: int = 0, bs: int = 32, layers: int = 0, model: str = "Qwen/Qwen3-VL-2B-Instruct", refine: int = 0):
-    _eval.remote(tag, run, maxside, limit, bs, layers, model, refine)
+def evaluate(tag: str, run: str, maxside: int = 448, limit: int = 0, bs: int = 32, layers: int = 0, model: str = "Qwen/Qwen3-VL-2B-Instruct", refine: int = 0, bench: str = "sb_bench.parquet"):
+    _eval.remote(tag, run, maxside, limit, bs, layers, model, refine, bench)
 
 
 @app.local_entrypoint()
-def zeroshot(tag: str, model: str = "Qwen/Qwen3-VL-2B-Instruct", maxside: int = 448, limit: int = 0, bs: int = 16):
-    _zeroshot.remote(tag, model, maxside, limit, bs)
+def zeroshot(tag: str, model: str = "Qwen/Qwen3-VL-2B-Instruct", maxside: int = 448, limit: int = 0, bs: int = 16, bench: str = "sb_bench.parquet"):
+    _zeroshot.remote(tag, model, maxside, limit, bs, bench)

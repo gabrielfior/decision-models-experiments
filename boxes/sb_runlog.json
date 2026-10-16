@@ -1,13 +1,90 @@
-{"metered": 521.6, "stop": 627, "updated": "2026-10-16",
+{
+ "metered": 523.5,
+ "stop": 627,
+ "updated": "2026-10-16 (zero-shot baselines done)",
  "log": [
-  {"date": "2026-10-16", "step": "2B head-to-head", "what": "Qwen3-VL-2B with regression, bins and dense heads on 62k rows, 2 epochs each; crop-refine and in-domain variants; zero-shot Qwen3-VL-2B/4B baselines", "cost": "~$22", "status": "done"},
-  {"date": "2026-10-16", "step": "Trunk comparison, setup", "what": "Big-trunk support (resume, A100-80GB, flash-linear-attention); 6-step smoke trains for Clef-flash, Qwen3.5-9B and Qwen3-VL-8B", "cost": "~$1", "status": "smoke passed for all three trains"}
+  {
+   "date": "2026-10-16",
+   "step": "2B head-to-head",
+   "what": "Qwen3-VL-2B with regression, bins and dense heads on 62k rows, 2 epochs each; crop-refine and in-domain variants; zero-shot Qwen3-VL-2B/4B baselines",
+   "cost": "~$22",
+   "status": "done"
+  },
+  {
+   "date": "2026-10-16",
+   "step": "Trunk comparison, setup",
+   "what": "Big-trunk support (resume, A100-80GB, flash-linear-attention); 6-step smoke trains for Clef-flash, Qwen3.5-9B and Qwen3-VL-8B",
+   "cost": "~$1",
+   "status": "smoke passed for all three trains"
+  },
+  {
+   "date": "2026-10-16",
+   "step": "Zero-shot baselines",
+   "what": "Constrained single-box generation (448px) for A Clef-flash, B Qwen3.5-9B (post-trained, the checkpoint Clef derives from), C Qwen3-VL-8B-Instruct on the main benchmark and Ref-L4",
+   "cost": "~$2",
+   "status": "done"
+  },
+  {
+   "date": "2026-10-16",
+   "step": "Bins head on 9B/8B trunks",
+   "what": "1 epoch, 62k rows (data_train2), bs 16, lr 1e-4, 448px, full depth, A100-80GB: A Clef-flash, B Qwen3.5-9B, C Qwen3-VL-8B",
+   "cost": "running",
+   "status": "training (~95 min)"
+  }
  ],
  "models": [
-  {"key": "zs4b", "label": "Zero-shot Qwen3-VL-4B", "kind": "ref", "main": "zs4b_448", "rl4": "rl4_zs4b", "color": "#d9780f"},
-  {"key": "bins2b", "label": "Ours: bins head, Qwen3-VL-2B", "kind": "ref", "main": "v2_bins_448", "rl4": "rl4_v2_bins", "color": "#3b6ee6"}
+  {
+   "key": "zs4b",
+   "label": "Zero-shot Qwen3-VL-4B",
+   "kind": "ref",
+   "main": "zs4b_448",
+   "rl4": "rl4_zs4b",
+   "color": "#d9780f"
+  },
+  {
+   "key": "bins2b",
+   "label": "Ours: bins head, Qwen3-VL-2B",
+   "kind": "ref",
+   "main": "v2_bins_448",
+   "rl4": "rl4_v2_bins",
+   "color": "#3b6ee6"
+  },
+  {
+   "key": "zsA",
+   "label": "A zero-shot Clef-flash 9B",
+   "kind": "run",
+   "main": "zs9_A",
+   "rl4": "rl4_zs9_A"
+  },
+  {
+   "key": "zsB",
+   "label": "B zero-shot Qwen3.5-9B",
+   "kind": "run",
+   "main": "zs9_B",
+   "rl4": "rl4_zs9_B"
+  },
+  {
+   "key": "zsC",
+   "label": "C zero-shot Qwen3-VL-8B",
+   "kind": "run",
+   "main": "zs9_C",
+   "rl4": "rl4_zs9_C"
+  }
  ],
  "extra_rows": [
-  {"label": "Roboflow SAM 3 (hosted)", "note": "40 queries, small sample", "cells": {"overall": "0.650 / 0.575 / 0.615 / 0.907"}},
-  {"label": "Roboflow Qwen3.5-4B (hosted)", "note": "40 queries, small sample", "cells": {"overall": "0.725 / 0.625 / 0.679 / 0.500"}}
- ]}
+  {
+   "label": "Roboflow SAM 3 (hosted)",
+   "note": "40 queries, small sample",
+   "cells": {
+    "overall": "0.650 / 0.575 / 0.615 / 0.907"
+   }
+  },
+  {
+   "label": "Roboflow Qwen3.5-4B (hosted)",
+   "note": "40 queries, small sample",
+   "cells": {
+    "overall": "0.725 / 0.625 / 0.679 / 0.500"
+   }
+  }
+ ]
+}

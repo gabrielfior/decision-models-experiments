@@ -1,7 +1,7 @@
 {
- "metered": 523.5,
+ "metered": 544.0,
  "stop": 627,
- "updated": "2026-10-16 (zero-shot baselines done)",
+ "updated": "2026-10-16 (all three trunks done)",
  "log": [
   {
    "date": "2026-10-16",
@@ -28,8 +28,15 @@
    "date": "2026-10-16",
    "step": "Bins head on 9B/8B trunks",
    "what": "1 epoch, 62k rows (data_train2), bs 16, lr 1e-4, 448px, full depth, A100-80GB: A Clef-flash, B Qwen3.5-9B, C Qwen3-VL-8B",
-   "cost": "running",
-   "status": "training (~95 min)"
+   "cost": "~$17",
+   "status": "done (3,875 steps each, about 87 min)"
+  },
+  {
+   "date": "2026-10-16",
+   "step": "Trunk evaluations",
+   "what": "Bins-head runs A/B/C scored on the main benchmark and Ref-L4 (448px)",
+   "cost": "~$2",
+   "status": "done"
   }
  ],
  "models": [
@@ -69,6 +76,27 @@
    "kind": "run",
    "main": "zs9_C",
    "rl4": "rl4_zs9_C"
+  },
+  {
+   "key": "binsA",
+   "label": "A bins head on Clef-flash 9B",
+   "kind": "run",
+   "main": "bins9_A",
+   "rl4": "rl4_bins9_A"
+  },
+  {
+   "key": "binsB",
+   "label": "B bins head on Qwen3.5-9B",
+   "kind": "run",
+   "main": "bins9_B",
+   "rl4": "rl4_bins9_B"
+  },
+  {
+   "key": "binsC",
+   "label": "C bins head on Qwen3-VL-8B",
+   "kind": "run",
+   "main": "bins9_C",
+   "rl4": "rl4_bins9_C"
   }
  ],
  "extra_rows": [

@@ -19,10 +19,10 @@ def prompt_text(query):
             f"<|im_start|>assistant\n{BOX_TOKEN}")
 
 
-def fit_image(im, maxside):
+def fit_image(im, maxside, up=False):
     """Longest side <= maxside, both sides multiples of 32 (patch16 x merge2); aspect ratio kept up to rounding."""
     w, h = im.size
-    s = min(1.0, maxside / max(w, h))
+    s = maxside / max(w, h) if up else min(1.0, maxside / max(w, h))
     nw, nh = max(64, round(w * s / 32) * 32), max(64, round(h * s / 32) * 32)
     return im.convert("RGB").resize((nw, nh)) if (nw, nh) != (w, h) else im.convert("RGB")
 
@@ -48,26 +48,52 @@ def iou_giou(a, b, eps=1e-7):
 
 
 class Heads(nn.Module):
-    def __init__(self, d, hid=512):
+    """mode 'reg': MLP -> 4 sigmoids. mode 'bins': per-edge softmax over K bins, box = expected value, conf head also sees the
+    probability mass within +-MASS_W of each expected edge. IoU/conf head always sees DETACHED inputs."""
+    MASS_W = 0.025
+
+    def __init__(self, d, hid=512, mode="reg", K=1000):
         super().__init__()
+        self.mode, self.K = mode, K
         self.norm = nn.LayerNorm(d)
-        self.box = nn.Sequential(nn.Linear(d, hid), nn.GELU(), nn.Linear(hid, hid), nn.GELU(), nn.Linear(hid, 4))
-        self.conf = nn.Sequential(nn.Linear(d, hid // 2), nn.GELU(), nn.Linear(hid // 2, 1))
+        if mode == "reg":
+            self.box = nn.Sequential(nn.Linear(d, hid), nn.GELU(), nn.Linear(hid, hid), nn.GELU(), nn.Linear(hid, 4))
+            extra = 0
+        else:
+            self.box = nn.Sequential(nn.Linear(d, 1024), nn.GELU(), nn.Linear(1024, 4 * K))
+            self.register_buffer("centers", (torch.arange(K).float() + 0.5) / K)
+            extra = 4
+        self.conf = nn.Sequential(nn.Linear(d + extra, hid // 2), nn.GELU(), nn.Linear(hid // 2, 1))
 
     def forward(self, h):
         h = self.norm(h.float())
-        box = sort_box(torch.sigmoid(self.box(h)))
-        conf_logit = self.conf(h.detach()).squeeze(-1)           # detached from trunk too
-        return box, conf_logit
+        if self.mode == "reg":
+            box = sort_box(torch.sigmoid(self.box(h)))
+            return dict(box=box, conf_logit=self.conf(h.detach()).squeeze(-1))
+        z = self.box(h).view(-1, 4, self.K)
+        p = torch.softmax(z, -1)
+        ev = (p * self.centers).sum(-1)
+        mass = (p * ((self.centers[None, None] - ev[..., None]).abs() <= self.MASS_W)).sum(-1)
+        cl = self.conf(torch.cat([h.detach(), mass.detach()], -1)).squeeze(-1)
+        return dict(box=sort_box(ev), conf_logit=cl, logits=z, ev=ev, mass=mass)
 
 
-def sb_loss(box, conf_logit, gt, w=(5.0, 2.0, 1.0)):
+def sb_loss(out, gt, w=(5.0, 2.0, 1.0), sigma=0.005, ce_w=1.0):
+    box, conf_logit = out["box"], out["conf_logit"]
     l1 = F.l1_loss(box, gt)
     iou, giou = iou_giou(box, gt)
     lg = (1 - giou).mean()
-    target = iou.detach()
-    lc = F.binary_cross_entropy_with_logits(conf_logit, target)
-    return w[0] * l1 + w[1] * lg + w[2] * lc, dict(l1=float(l1), giou=float(lg), conf=float(lc), iou=float(iou.mean()))
+    lc = F.binary_cross_entropy_with_logits(conf_logit, iou.detach())
+    tot = w[0] * l1 + w[1] * lg + w[2] * lc
+    parts = dict(l1=float(l1), giou=float(lg), conf=float(lc), iou=float(iou.mean()))
+    if "logits" in out:
+        c = torch.arange(out["logits"].shape[-1], device=gt.device).float().add(0.5) / out["logits"].shape[-1]
+        tgt = torch.exp(-0.5 * ((c[None, None] - gt[..., None]) / sigma) ** 2)
+        tgt = tgt / tgt.sum(-1, keepdim=True).clamp(min=1e-9)
+        ce = -(tgt * torch.log_softmax(out["logits"], -1)).sum(-1).mean()
+        tot = tot + ce_w * ce
+        parts["ce"] = float(ce)
+    return tot, parts
 
 
 # ---------------- model ----------------
@@ -89,7 +115,7 @@ class SBModel(nn.Module):
         return self.heads(h)
 
 
-def load(device, layers=0, rank=32, alpha=64, dropout=0.0, adapter=None, model_id=MODEL, train=True):
+def load(device, layers=0, rank=32, alpha=64, dropout=0.0, adapter=None, model_id=MODEL, train=True, head="reg"):
     from peft import LoraConfig, PeftModel, get_peft_model
     from transformers import AutoModelForImageTextToText, AutoProcessor
     proc = AutoProcessor.from_pretrained(model_id)
@@ -110,7 +136,7 @@ def load(device, layers=0, rank=32, alpha=64, dropout=0.0, adapter=None, model_i
                          target_modules="(" + LM_TARGETS + ")|(" + MERGER_TARGETS + ")")
         trunk = get_peft_model(base, cfg)
     d = base.config.text_config.hidden_size
-    heads = Heads(d)
+    heads = Heads(d, mode=head)
     if adapter and os.path.exists(os.path.join(adapter, "..", "heads.pt")):
         heads.load_state_dict(torch.load(os.path.join(adapter, "..", "heads.pt"), map_location="cpu"))
     model = SBModel(trunk, heads, proc.tokenizer, layers or len(lm.layers)).to(device)
@@ -120,10 +146,10 @@ def load(device, layers=0, rank=32, alpha=64, dropout=0.0, adapter=None, model_i
     return proc, model
 
 
-def encode(proc, items, maxside):
+def encode(proc, items, maxside, up=False):
     """items: list of (PIL image, query). Left-padded batch (padding side re-asserted on every call)."""
     proc.tokenizer.padding_side = "left"
-    ims = [fit_image(im, maxside) for im, _ in items]
+    ims = [fit_image(im, maxside, up) for im, _ in items]
     enc = proc(text=[prompt_text(q) for _, q in items], images=ims, return_tensors="pt", padding=True)
     assert proc.tokenizer.padding_side == "left"
     assert bool(enc["attention_mask"][:, -1].all())

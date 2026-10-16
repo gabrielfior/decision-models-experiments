@@ -22,20 +22,30 @@ BENCH = f"{SB}/sb_bench.parquet"
 
 
 @app.function(volumes={V: VOL}, timeout=2 * 3600, cpu=4, memory=16384)
-def _build(shards: int, max_ref: int, max_cat: int):
+def _build(shards: int, max_ref: int, max_cat: int, dst: str = "data_train", plus: bool = False):
     import sys
     sys.path.insert(0, "/root/boxes")
     import sb_train
-    sb_train.build(f"{SB}/data_train", shards, max_ref, max_cat)
+    repos = ("jxu124/refcoco", "jxu124/refcocoplus", "jxu124/refcocog") if plus else ("jxu124/refcoco",)
+    sb_train.build(f"{SB}/{dst}", shards, max_ref, max_cat, repos=repos)
+    VOL.commit()
+
+
+@app.function(volumes={V: VOL}, timeout=2 * 3600, cpu=4, memory=16384)
+def _build_rf(dst: str, per_ds: int):
+    import sys
+    sys.path.insert(0, "/root/boxes")
+    import sb_train
+    sb_train.build_rf(f"{SB}/{dst}", per_ds)
     VOL.commit()
 
 
 @app.function(gpu=GPU, volumes={V: VOL}, timeout=int(2.5 * 3600), cpu=8, memory=32768)
-def _train(name: str, argv: list[str]):
+def _train(name: str, argv: list[str], data: str = "data_train"):
     import sys
     sys.path.insert(0, "/root/boxes")
     import sb_train
-    sb_train.train(["--data", f"{SB}/data_train", "--out", f"{RUNS}/{name}", *argv], on_save=VOL.commit)
+    sb_train.train(["--data", f"{SB}/{data}", "--out", f"{RUNS}/{name}", *argv], on_save=VOL.commit)
     VOL.commit()
 
 
@@ -63,7 +73,7 @@ def _finish(sb_bench, rows, preds, tag):
 
 
 @app.function(gpu=EGPU, volumes={V: VOL}, timeout=int(1.5 * 3600), cpu=8, memory=32768)
-def _eval(tag: str, run: str, maxside: int, limit: int, bs: int, layers: int, model_id: str = "Qwen/Qwen3-VL-2B-Instruct"):
+def _eval(tag: str, run: str, maxside: int, limit: int, bs: int, layers: int, model_id: str = "Qwen/Qwen3-VL-2B-Instruct", refine: int = 0):
     import io, json, sys, time
     sys.path.insert(0, "/root/boxes")
     import torch
@@ -71,18 +81,27 @@ def _eval(tag: str, run: str, maxside: int, limit: int, bs: int, layers: int, mo
     import sb_model as M, sb_train
     VOL.reload()
     sb_bench, rows = _bench_rows(limit)
-    layers = layers or json.load(open(f"{RUNS}/{run}/run.json")).get("layers", 0)
-    proc, model = M.load("cuda", layers, model_id=model_id, adapter=f"{RUNS}/{run}/adapter", train=False)
+    rj = json.load(open(f"{RUNS}/{run}/run.json"))
+    layers = layers or rj.get("layers", 0)
+    proc, model = M.load("cuda", layers, model_id=model_id, head=rj.get("head", "reg"), adapter=f"{RUNS}/{run}/adapter", train=False)
     model.heads.load_state_dict(torch.load(f"{RUNS}/{run}/heads.pt", map_location="cpu"))
     model.eval()
     byid = {r["id"]: r for r in rows}
     items = ({"id": r["id"], "image": Image.open(io.BytesIO(r["image"])).convert("RGB"), "query": r["query"]} for r in rows)
-    preds, t0 = {}, time.time()
-    for p in sb_train.predict_items(proc, model, items, maxside, bs):
+    preds, preds1, predsm, t0 = {}, {}, {}, time.time()
+    for p in sb_train.predict_items(proc, model, items, maxside, bs, refine=refine):
         r = byid[p["id"]]
-        l, t, rr, b = p["box"]
-        preds[p["id"]] = dict(box=[l * r["w"], t * r["h"], rr * r["w"], b * r["h"]], confidence=p["confidence"])
+        sc = lambda b: [b[0] * r["w"], b[1] * r["h"], b[2] * r["w"], b[3] * r["h"]]
+        preds[p["id"]] = dict(box=sc(p["box"]), confidence=p["confidence"])
+        if p.get("mass") is not None:
+            predsm[p["id"]] = dict(box=sc(p["box"]), confidence=(p["confidence"] * p["mass"]) ** 0.5)
+        if "box1" in p:
+            preds1[p["id"]] = dict(box=sc(p["box1"]), confidence=p["confidence1"])
     print(f"predicted {len(preds)} in {time.time() - t0:.0f}s", flush=True)
+    if preds1:
+        print("--- pass 1 only", flush=True); _finish(sb_bench, rows, preds1, tag + "_pass1")
+    if predsm:
+        print("--- conf = sqrt(iou_head * mass)", flush=True); _finish(sb_bench, rows, predsm, tag + "_massconf")
     return _finish(sb_bench, rows, preds, tag)
 
 
@@ -136,23 +155,29 @@ def _zeroshot(tag: str, model_id: str, maxside: int, limit: int, bs: int):
 
 
 @app.local_entrypoint()
-def build(shards: int = 4, max_ref: int = 14000, max_cat: int = 9000):
-    _build.remote(shards, max_ref, max_cat)
+def build(shards: int = 4, max_ref: int = 14000, max_cat: int = 9000, dst: str = "data_train", plus: bool = False):
+    _build.remote(shards, max_ref, max_cat, dst, plus)
+
+
+@app.local_entrypoint()
+def build_rf(dst: str = "data_train2", per_ds: int = 60):
+    _build_rf.remote(dst, per_ds)
 
 
 @app.local_entrypoint()
 def train(name: str, layers: int = 0, epochs: float = 1.0, bs: int = 16, lr: float = 1.5e-4, head_lr: float = 1e-3, maxside: int = 448,
-          max_minutes: float = 70, max_steps: int = 0, model: str = "Qwen/Qwen3-VL-2B-Instruct"):
+          max_minutes: float = 70, max_steps: int = 0, model: str = "Qwen/Qwen3-VL-2B-Instruct",
+          data: str = "data_train", head: str = "reg", jsonl: str = "train.jsonl", w_giou: float = 2.0, crop_aug: float = 0.0, workers: int = 6):
     argv = ["--layers", str(layers), "--epochs", str(epochs), "--bs", str(bs), "--lr", str(lr), "--head-lr", str(head_lr),
-            "--maxside", str(maxside), "--max-minutes", str(max_minutes), "--save-every", "300", "--model", model]
+            "--maxside", str(maxside), "--max-minutes", str(max_minutes), "--save-every", "300", "--model", model, "--head", head, "--jsonl", jsonl, "--w-giou", str(w_giou), "--crop-aug", str(crop_aug), "--workers", str(workers)]
     if max_steps:
         argv += ["--max-steps", str(max_steps)]
-    _train.remote(name, argv)
+    _train.remote(name, argv, data)
 
 
 @app.local_entrypoint()
-def evaluate(tag: str, run: str, maxside: int = 448, limit: int = 0, bs: int = 32, layers: int = 0, model: str = "Qwen/Qwen3-VL-2B-Instruct"):
-    _eval.remote(tag, run, maxside, limit, bs, layers, model)
+def evaluate(tag: str, run: str, maxside: int = 448, limit: int = 0, bs: int = 32, layers: int = 0, model: str = "Qwen/Qwen3-VL-2B-Instruct", refine: int = 0):
+    _eval.remote(tag, run, maxside, limit, bs, layers, model, refine)
 
 
 @app.local_entrypoint()

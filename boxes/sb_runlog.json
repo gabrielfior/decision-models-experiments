@@ -1,7 +1,7 @@
 {
- "metered": 566.5,
+ "metered": 567.7,
  "stop": 627,
- "updated": "2026-10-16 (Clef 2-epoch run done)",
+ "updated": "2026-10-16 (Clef in-domain done)",
  "log": [
   {
    "date": "2026-10-16",
@@ -49,8 +49,15 @@
    "date": "2026-10-16",
    "step": "Clef-flash in-domain (NOT zero-shot)",
    "what": "data_train2 + RF100-VL train-split images, crop augmentation 0.5, 2 epochs",
-   "cost": "running",
-   "status": "training"
+   "cost": "~$14",
+   "status": "done (8,427 steps, 201 min)"
+  },
+  {
+   "date": "2026-10-16",
+   "step": "Clef in-domain evaluation",
+   "what": "Pass 1 and crop-refine (pass 2) with four confidence choices, main benchmark and Ref-L4",
+   "cost": "~$2",
+   "status": "done"
   }
  ],
  "models": [
@@ -132,6 +139,27 @@
    "kind": "run",
    "main": "A_e2_r1_cgeo",
    "rl4": "rl4_A_e2_r1_cgeo"
+  },
+  {
+   "key": "Aind1",
+   "label": "A in-domain, pass 1 (NOT zero-shot)",
+   "kind": "run",
+   "main": "A_ind_r1_pass1",
+   "rl4": "rl4_A_ind_r1_pass1"
+  },
+  {
+   "key": "Aind2",
+   "label": "A in-domain + crop-refine, geo-mean conf (NOT zero-shot)",
+   "kind": "run",
+   "main": "A_ind_r1_cgeo",
+   "rl4": "rl4_A_ind_r1_cgeo"
+  },
+  {
+   "key": "Aind3",
+   "label": "A in-domain + crop-refine, pass-2 conf (NOT zero-shot)",
+   "kind": "run",
+   "main": "A_ind_r1",
+   "rl4": "rl4_A_ind_r1"
   }
  ],
  "extra_rows": [

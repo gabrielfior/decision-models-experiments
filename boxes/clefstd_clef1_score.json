@@ -1,0 +1,372 @@
+{
+ "clef1-strict": {
+  "per_ds": {
+   "AerialMaritimeDrone": [
+    4.2837106343582505,
+    12.716504436593802
+   ],
+   "Aquarium": [
+    26.876085403252688,
+    45.40399569549617
+   ],
+   "CottontailRabbits": [
+    86.22943497357255,
+    100.0
+   ],
+   "EgoHands": [
+    60.86424791616781,
+    93.11992048518107
+   ],
+   "NorthAmericaMushrooms": [
+    61.386138613861384,
+    61.386138613861384
+   ],
+   "Packages": [
+    76.3960396039604,
+    100.0
+   ],
+   "PascalVOC": [
+    39.157146003622955,
+    50.45052168010389
+   ],
+   "Raccoon": [
+    55.89702659822303,
+    94.02526459542506
+   ],
+   "ShellfishOpenImages": [
+    52.96613459426669,
+    69.27592496407624
+   ],
+   "VehiclesOpenImages": [
+    53.38849303917477,
+    66.37090006775311
+   ],
+   "pistols": [
+    68.04779511073386,
+    85.81334349714392
+   ],
+   "pothole": [
+    25.050410571821015,
+    46.16441796262599
+   ],
+   "thermalDogsAndPeople": [
+    57.2770459365423,
+    83.80647492163908
+   ]
+  },
+  "mean": [
+   51.37074684611983,
+   69.88718514768459
+  ],
+  "stats": {
+   "AerialMaritimeDrone": {
+    "n": 15,
+    "n_all": 15,
+    "gt": 200,
+    "pred": 175,
+    "bad_label": 1,
+    "trunc": 1,
+    "ncat": 5
+   },
+   "Aquarium": {
+    "n": 127,
+    "n_all": 127,
+    "gt": 909,
+    "pred": 776,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 7
+   },
+   "CottontailRabbits": {
+    "n": 19,
+    "n_all": 19,
+    "gt": 21,
+    "pred": 21,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 1
+   },
+   "EgoHands": {
+    "n": 480,
+    "n_all": 480,
+    "gt": 1515,
+    "pred": 1494,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 1
+   },
+   "NorthAmericaMushrooms": {
+    "n": 5,
+    "n_all": 5,
+    "gt": 14,
+    "pred": 8,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 2
+   },
+   "Packages": {
+    "n": 4,
+    "n_all": 4,
+    "gt": 6,
+    "pred": 6,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 1
+   },
+   "PascalVOC": {
+    "n": 3422,
+    "n_all": 3422,
+    "gt": 7835,
+    "pred": 16902,
+    "bad_label": 150,
+    "trunc": 170,
+    "ncat": 20
+   },
+   "Raccoon": {
+    "n": 29,
+    "n_all": 29,
+    "gt": 29,
+    "pred": 29,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 1
+   },
+   "ShellfishOpenImages": {
+    "n": 116,
+    "n_all": 116,
+    "gt": 240,
+    "pred": 259,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 3
+   },
+   "VehiclesOpenImages": {
+    "n": 250,
+    "n_all": 250,
+    "gt": 454,
+    "pred": 653,
+    "bad_label": 2,
+    "trunc": 2,
+    "ncat": 5
+   },
+   "pistols": {
+    "n": 297,
+    "n_all": 297,
+    "gt": 346,
+    "pred": 357,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 1
+   },
+   "pothole": {
+    "n": 133,
+    "n_all": 133,
+    "gt": 330,
+    "pred": 266,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 1
+   },
+   "thermalDogsAndPeople": {
+    "n": 41,
+    "n_all": 41,
+    "gt": 49,
+    "pred": 48,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 2
+   }
+  },
+  "term": {
+   "n": 4938,
+   "ended_eos": 4665,
+   "ended_brace": 4754,
+   "truncated": 173
+  }
+ },
+ "clef1-lenient": {
+  "per_ds": {
+   "AerialMaritimeDrone": [
+    4.2837106343582505,
+    12.716504436593802
+   ],
+   "Aquarium": [
+    26.87584224481323,
+    45.405416104712955
+   ],
+   "CottontailRabbits": [
+    86.22943497357255,
+    100.0
+   ],
+   "EgoHands": [
+    60.86756131462736,
+    93.12085018135706
+   ],
+   "NorthAmericaMushrooms": [
+    61.386138613861384,
+    61.386138613861384
+   ],
+   "Packages": [
+    76.3960396039604,
+    100.0
+   ],
+   "PascalVOC": [
+    39.151657685648566,
+    50.442589335384746
+   ],
+   "Raccoon": [
+    55.89702659822303,
+    94.02526459542506
+   ],
+   "ShellfishOpenImages": [
+    53.00582042735918,
+    69.2799655113928
+   ],
+   "VehiclesOpenImages": [
+    53.41252843229469,
+    66.41848230239675
+   ],
+   "pistols": [
+    68.10187272171171,
+    85.82330854828601
+   ],
+   "pothole": [
+    25.050374304458018,
+    46.16441796262599
+   ],
+   "thermalDogsAndPeople": [
+    57.32655088703736,
+    83.80647492163908
+   ]
+  },
+  "mean": [
+   51.38342757245583,
+   69.89149327028274
+  ],
+  "stats": {
+   "AerialMaritimeDrone": {
+    "n": 15,
+    "n_all": 15,
+    "gt": 200,
+    "pred": 175,
+    "bad_label": 1,
+    "trunc": 1,
+    "ncat": 5
+   },
+   "Aquarium": {
+    "n": 127,
+    "n_all": 127,
+    "gt": 909,
+    "pred": 776,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 7
+   },
+   "CottontailRabbits": {
+    "n": 19,
+    "n_all": 19,
+    "gt": 21,
+    "pred": 21,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 1
+   },
+   "EgoHands": {
+    "n": 480,
+    "n_all": 480,
+    "gt": 1515,
+    "pred": 1494,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 1
+   },
+   "NorthAmericaMushrooms": {
+    "n": 5,
+    "n_all": 5,
+    "gt": 14,
+    "pred": 8,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 2
+   },
+   "Packages": {
+    "n": 4,
+    "n_all": 4,
+    "gt": 6,
+    "pred": 6,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 1
+   },
+   "PascalVOC": {
+    "n": 3422,
+    "n_all": 3422,
+    "gt": 7835,
+    "pred": 16930,
+    "bad_label": 128,
+    "trunc": 170,
+    "ncat": 20
+   },
+   "Raccoon": {
+    "n": 29,
+    "n_all": 29,
+    "gt": 29,
+    "pred": 29,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 1
+   },
+   "ShellfishOpenImages": {
+    "n": 116,
+    "n_all": 116,
+    "gt": 240,
+    "pred": 259,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 3
+   },
+   "VehiclesOpenImages": {
+    "n": 250,
+    "n_all": 250,
+    "gt": 454,
+    "pred": 655,
+    "bad_label": 0,
+    "trunc": 2,
+    "ncat": 5
+   },
+   "pistols": {
+    "n": 297,
+    "n_all": 297,
+    "gt": 346,
+    "pred": 357,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 1
+   },
+   "pothole": {
+    "n": 133,
+    "n_all": 133,
+    "gt": 330,
+    "pred": 266,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 1
+   },
+   "thermalDogsAndPeople": {
+    "n": 41,
+    "n_all": 41,
+    "gt": 49,
+    "pred": 48,
+    "bad_label": 0,
+    "trunc": 0,
+    "ncat": 2
+   }
+  },
+  "term": {
+   "n": 4938,
+   "ended_eos": 4665,
+   "ended_brace": 4754,
+   "truncated": 173
+  }
+ }
+}

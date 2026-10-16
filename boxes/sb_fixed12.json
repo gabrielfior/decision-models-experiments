@@ -1,0 +1,170 @@
+[
+ {
+  "id": "rf_71_45_0",
+  "source": "rf100vl",
+  "context": "inbreast",
+  "query": "Breast Mass",
+  "w": 800,
+  "h": 1333,
+  "gt_box": [
+   339.0,
+   437.0,
+   681.0,
+   777.0
+  ]
+ },
+ {
+  "id": "rf_40_68_9",
+  "source": "rf100vl",
+  "context": "all-elements",
+  "query": "Text box",
+  "w": 800,
+  "h": 613,
+  "gt_box": [
+   574.0,
+   71.0,
+   788.0,
+   88.0
+  ]
+ },
+ {
+  "id": "rf_82_12_2",
+  "source": "rf100vl",
+  "context": "underwater-objects",
+  "query": "scallop",
+  "w": 640,
+  "h": 640,
+  "gt_box": [
+   449.0,
+   379.0,
+   498.0,
+   441.0
+  ]
+ },
+ {
+  "id": "rf_53_62_0",
+  "source": "rf100vl",
+  "context": "dentalai",
+  "query": "Cavity",
+  "w": 512,
+  "h": 256,
+  "gt_box": [
+   332.0,
+   135.0,
+   377.0,
+   172.0
+  ]
+ },
+ {
+  "id": "rf_20_57_0",
+  "source": "rf100vl",
+  "context": "bees",
+  "query": "bees",
+  "w": 1280,
+  "h": 720,
+  "gt_box": [
+   947.0,
+   214.0,
+   994.0,
+   277.0
+  ]
+ },
+ {
+  "id": "rf_57_19_1",
+  "source": "rf100vl",
+  "context": "stomata-cells",
+  "query": "open",
+  "w": 640,
+  "h": 640,
+  "gt_box": [
+   113.0,
+   230.0,
+   206.0,
+   423.0
+  ]
+ },
+ {
+  "id": "rl4_29837",
+  "source": "refl4",
+  "context": "",
+  "query": "The slice of bread topped with a gooey, dark sauce, situated on the left side of the white plate, adjacent to the toast with banana slices.",
+  "w": 500,
+  "h": 375,
+  "gt_box": [
+   17.7,
+   78.37,
+   219.94,
+   311.8
+  ]
+ },
+ {
+  "id": "rl4_20731",
+  "source": "refl4",
+  "context": "",
+  "query": "The woman clad in a pink hoodie is holding a white blender with a clear jug.",
+  "w": 640,
+  "h": 491,
+  "gt_box": [
+   317.75,
+   10.51,
+   640.0,
+   491.0
+  ]
+ },
+ {
+  "id": "rl4_37512",
+  "source": "refl4",
+  "context": "",
+  "query": "The can of Campbell's tomato juice, distinguished by its red label, is positioned on the wooden surface behind the doughnut.",
+  "w": 480,
+  "h": 640,
+  "gt_box": [
+   51.95,
+   170.9,
+   203.97000000000003,
+   380.63
+  ]
+ },
+ {
+  "id": "rl4_3236",
+  "source": "refl4",
+  "context": "",
+  "query": "The slender, tapered stick that the player is using to strike the billiard balls.",
+  "w": 768,
+  "h": 512,
+  "gt_box": [
+   405.7930907904,
+   170.6958007808,
+   620.4404296704,
+   234.8608398336
+  ]
+ },
+ {
+  "id": "rl4_37764",
+  "source": "refl4",
+  "context": "",
+  "query": "The woman donning a white sweater adorned with black and yellow floral designs, coupled with black trousers, is positioned to the right of a man outfitted in a burgundy shirt and decorative tie, situated in an interior environment featuring office furnishings and flags as the backdrop.",
+  "w": 640,
+  "h": 480,
+  "gt_box": [
+   238.92,
+   47.57,
+   424.86,
+   480.0
+  ]
+ },
+ {
+  "id": "rl4_24489",
+  "source": "refl4",
+  "context": "",
+  "query": "The man wearing a grey pullover stands in the background, slightly to the right, with a short stature and possibly balding head, as well as wearing glasses.",
+  "w": 375,
+  "h": 500,
+  "gt_box": [
+   207.4,
+   153.21,
+   375.0,
+   492.9
+  ]
+ }
+]

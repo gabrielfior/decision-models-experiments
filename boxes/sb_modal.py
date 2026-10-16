@@ -156,9 +156,9 @@ def _zeroshot(tag: str, model_id: str, maxside: int, limit: int, bs: int, bench:
 
 
 _RET = modal.Retries(max_retries=3, initial_delay=0.0)
-_train_big = app.function(name="_train_big", gpu="A100-80GB", volumes={V: VOL}, timeout=int(4 * 3600), cpu=8, memory=65536, retries=_RET)(_train.get_raw_f())
-_eval_big = app.function(name="_eval_big", gpu="A100-80GB", volumes={V: VOL}, timeout=int(1.5 * 3600), cpu=8, memory=65536)(_eval.get_raw_f())
-_zeroshot_big = app.function(name="_zeroshot_big", gpu="A100-80GB", volumes={V: VOL}, timeout=int(2 * 3600), cpu=8, memory=65536)(_zeroshot.get_raw_f())
+_train_big = app.function(name="_train_big", gpu="A100-80GB", volumes={V: VOL}, timeout=int(4 * 3600), cpu=8, memory=65536, retries=_RET)(_train._raw_f_)
+_eval_big = app.function(name="_eval_big", gpu="A100-80GB", volumes={V: VOL}, timeout=int(1.5 * 3600), cpu=8, memory=65536)(_eval._raw_f_)
+_zeroshot_big = app.function(name="_zeroshot_big", gpu="A100-80GB", volumes={V: VOL}, timeout=int(2 * 3600), cpu=8, memory=65536)(_zeroshot._raw_f_)
 
 
 @app.local_entrypoint()

@@ -1,0 +1,13 @@
+{"metered": 521.6, "stop": 627, "updated": "2026-10-16",
+ "log": [
+  {"date": "2026-10-16", "step": "2B head-to-head", "what": "Qwen3-VL-2B with regression, bins and dense heads on 62k rows, 2 epochs each; crop-refine and in-domain variants; zero-shot Qwen3-VL-2B/4B baselines", "cost": "~$22", "status": "done"},
+  {"date": "2026-10-16", "step": "Trunk comparison, setup", "what": "Big-trunk support (resume, A100-80GB, flash-linear-attention); 6-step smoke trains for Clef-flash, Qwen3.5-9B and Qwen3-VL-8B", "cost": "~$1", "status": "smoke passed for all three trains"}
+ ],
+ "models": [
+  {"key": "zs4b", "label": "Zero-shot Qwen3-VL-4B", "kind": "ref", "main": "zs4b_448", "rl4": "rl4_zs4b", "color": "#d9780f"},
+  {"key": "bins2b", "label": "Ours: bins head, Qwen3-VL-2B", "kind": "ref", "main": "v2_bins_448", "rl4": "rl4_v2_bins", "color": "#3b6ee6"}
+ ],
+ "extra_rows": [
+  {"label": "Roboflow SAM 3 (hosted)", "note": "40 queries, small sample", "cells": {"overall": "0.650 / 0.575 / 0.615 / 0.907"}},
+  {"label": "Roboflow Qwen3.5-4B (hosted)", "note": "40 queries, small sample", "cells": {"overall": "0.725 / 0.625 / 0.679 / 0.500"}}
+ ]}

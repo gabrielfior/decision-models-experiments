@@ -1,0 +1,60 @@
+<title>Single-Box Progress</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* layout: one reading column; status header, run log, metrics table, then 12 fixed queries as rows of per-model thumbnails */
+:root{--bg:#f3f5f7;--panel:#fff;--fg:#17212b;--muted:#56636f;--line:#d5dce3;--accent:#0d6e6e;
+ --gt:#2eaa5a;--good:#1f7a3d;--bad:#a4332b;--code:#e9edf1;--pend:#5f6c78;
+ --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0f161c;--panel:#18222b;--fg:#e6ecf1;--muted:#9aa8b5;--line:#2c3a46;--accent:#4fc3bd;
+ --gt:#58d386;--good:#62c783;--bad:#ee8a82;--code:#202c36;--pend:#93a1ae;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161c;--panel:#18222b;--fg:#e6ecf1;--muted:#9aa8b5;--line:#2c3a46;--accent:#4fc3bd;
+ --gt:#58d386;--good:#62c783;--bad:#ee8a82;--code:#202c36;--pend:#93a1ae;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--sans);margin:0;padding-block:28px 64px;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+h1{font-size:1.9rem;line-height:1.15;margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:1.2rem;margin:0 0 4px;text-wrap:balance}
+p{margin:0 0 8px;max-width:72ch}.sub{color:var(--muted);font-size:.85em}
+.tag{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--accent)}
+section{display:flex;flex-direction:column;gap:12px;min-width:0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;white-space:nowrap}
+td.n,th.n{font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}td.n{font-size:.8rem}
+td.mono{font-family:var(--mono);font-size:.8rem;white-space:nowrap}
+tr.ref td:first-child{color:var(--muted)}
+.pend{color:var(--pend);font-style:italic}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.88rem}
+.legend span::before{content:"";display:inline-block;width:14px;height:0;border-top:4px solid;margin-right:6px;vertical-align:middle}
+.l-gt::before{border-color:var(--gt)}.l-m::before{border-color:var(--c)}
+.qgrid{display:flex;flex-direction:column;gap:14px}
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.q{font-weight:600}.meta{font-size:.78rem;color:var(--muted);font-family:var(--mono);overflow-wrap:anywhere}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px}
+figure{margin:0;display:flex;flex-direction:column;gap:4px;min-width:0}
+figure img{width:100%;height:auto;border-radius:4px;display:block;background:var(--code)}
+figcaption{font-size:.74rem;line-height:1.35;color:var(--muted);font-family:var(--mono);overflow-wrap:anywhere}
+.hit{color:var(--good);font-weight:600}.miss{color:var(--bad);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+button{font:inherit;font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:5px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;align-self:flex-start}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{border-left:4px solid var(--accent);background:var(--code);padding:10px 14px;border-radius:0 6px 6px 0;max-width:78ch;font-size:.9rem}
+</style>
+<main>
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
+ <div><div class="tag">Single-box · progress · updated __UPDATED__</div><h1>Single-Box Progress</h1>
+ <p class="sub">One image and one query in, exactly one box and a confidence out. This page is regenerated after every milestone. Metered Modal cost so far: __METERED__ (project hard stop __STOP__).</p></div>
+ <button id="themeBtn" type="button">Toggle theme</button></div>
+<section><div><h2>Run log</h2><p class="sub">Newest first. Costs are metered deltas from the Modal billing summary, which runs above our own estimates.</p></div>__LOG__</section>
+<section><div><h2>Metrics, all runs</h2><p class="sub">Each cell reads Acc@0.5 / Acc@0.75 / mean IoU / confidence AUROC. Main benchmark = RF100-VL + RefCOCO-M + ODinW single-instance queries, scored together. Greyed rows are references, not new runs. Roboflow rows come from 40 queries only, so treat them as small-sample.</p></div>__TABLE__</section>
+<section><div><h2>Twelve fixed queries</h2><p class="sub">Six RF100-VL and six Ref-L4 queries, drawn once with a fixed seed and never changed, so every model is judged on the same cases, including the ones it fails. A tile marked pending means that run has not been evaluated yet.</p></div>
+<div class="legend">__LEGEND__</div>
+<div class="qgrid">__CARDS__</div></section>
+<p class="sub">Qwen3-VL has probably seen RefCOCO and COCO images in pre-training. All numbers are single runs with one seed.</p>
+</main>
+<script>
+document.getElementById('themeBtn').addEventListener('click',function(){var r=document.documentElement,dark=r.dataset.theme==='dark'||(r.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=dark?'light':'dark'});
+</script>

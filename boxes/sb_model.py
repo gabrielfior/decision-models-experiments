@@ -14,7 +14,13 @@ MERGER_TARGETS = r".*visual\.merger\.linear_fc[12]"
 BOX_TOKEN = "<|box_start|>"
 
 
+QUERY_FIRST = False   # dense head: query BEFORE the image so every image token sees it
+
+
 def prompt_text(query):
+    if QUERY_FIRST:
+        return (f"<|im_start|>user\nLocate: {query}\n<|vision_start|><|image_pad|><|vision_end|><|im_end|>\n"
+                f"<|im_start|>assistant\n{BOX_TOKEN}")
     return (f"<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Locate: {query}<|im_end|>\n"
             f"<|im_start|>assistant\n{BOX_TOKEN}")
 
@@ -78,7 +84,62 @@ class Heads(nn.Module):
         return dict(box=sort_box(ev), conf_logit=cl, logits=z, ev=ev, mass=mass)
 
 
+class DenseHeads(nn.Module):
+    """Option 3: pointer over image tokens (query vector from the last [BOX] position) + per-token ltrb regression + per-token IoU.
+    box = ltrb at argmax token; confidence = peak softmax mass x predicted IoU at that token."""
+    mode = "dense"
+
+    def __init__(self, d, hid=512, dk=256):
+        super().__init__()
+        self.norm = nn.LayerNorm(d)
+        self.q = nn.Linear(d, dk); self.k = nn.Linear(d, dk)
+        self.pos = nn.Sequential(nn.Linear(4, dk), nn.GELU(), nn.Linear(dk, dk))
+        self.f_h = nn.Linear(d, hid); self.f_q = nn.Linear(dk, hid)
+        self.reg = nn.Sequential(nn.GELU(), nn.Linear(hid, hid), nn.GELU(), nn.Linear(hid, 4))
+        self.iou = nn.Sequential(nn.Linear(hid, hid // 2), nn.GELU(), nn.Linear(hid // 2, 1))
+        self.scale = dk ** -0.5
+
+    def forward(self, h_last, h_img, mask, cent):
+        """h_last [B,d]; h_img [B,N,d]; mask [B,N] bool; cent [B,N,2] token centers (x,y) fractions."""
+        hl, hi = self.norm(h_last.float()), self.norm(h_img.float())
+        q = self.q(hl)
+        pos = self.pos(torch.cat([cent, torch.sin(cent * 3.1416)], -1))
+        k = self.k(hi) + pos
+        logits = ((k * q[:, None]).sum(-1) * self.scale).masked_fill(~mask, -1e4)
+        f = self.f_h(hi) + self.f_q(q)[:, None]
+        dist = torch.sigmoid(self.reg(f))                       # l,t,r,b distances (fractions)
+        boxes = torch.stack([cent[..., 0] - dist[..., 0], cent[..., 1] - dist[..., 1], cent[..., 0] + dist[..., 2], cent[..., 1] + dist[..., 3]], -1).clamp(0, 1)
+        iou_logit = self.iou(f.detach()).squeeze(-1)
+        p = torch.softmax(logits, -1)
+        idx = logits.argmax(-1)
+        ar = torch.arange(len(idx), device=idx.device)
+        peak = p[ar, idx]
+        return dict(box=boxes[ar, idx], conf_logit=iou_logit[ar, idx], conf_prob=peak * torch.sigmoid(iou_logit[ar, idx]), mass=peak[:, None],
+                    logits=logits, boxes_tok=boxes, iou_tok=iou_logit, cent=cent, mask=mask, idx=idx)
+
+
+def dense_loss(out, gt, w=(5.0, 2.0, 1.0)):
+    cent, mask, logits = out["cent"], out["mask"], out["logits"]
+    gc = torch.stack([(gt[:, 0] + gt[:, 2]) / 2, (gt[:, 1] + gt[:, 3]) / 2], -1)
+    bw, bh = (gt[:, 2] - gt[:, 0]), (gt[:, 3] - gt[:, 1])
+    sx, sy = (0.15 * bw).clamp(min=0.03), (0.15 * bh).clamp(min=0.03)
+    t = torch.exp(-0.5 * (((cent[..., 0] - gc[:, None, 0]) / sx[:, None]) ** 2 + ((cent[..., 1] - gc[:, None, 1]) / sy[:, None]) ** 2)) * mask
+    t = t / t.sum(-1, keepdim=True).clamp(min=1e-9)
+    ce = -(t * torch.log_softmax(logits, -1)).sum(-1).mean()
+    g = gt[:, None].expand_as(out["boxes_tok"])
+    iou_t, giou_t = iou_giou(out["boxes_tok"], g)
+    reg = (t * (w[0] * (out["boxes_tok"] - g).abs().sum(-1) / 4 + w[1] * (1 - giou_t))).sum(-1).mean()
+    lc_tok = (t * F.binary_cross_entropy_with_logits(out["iou_tok"], iou_t.detach(), reduction="none")).sum(-1).mean()
+    ar = torch.arange(len(gt), device=gt.device)
+    iou_sel, _ = iou_giou(out["box"], gt)
+    lc_sel = F.binary_cross_entropy_with_logits(out["conf_logit"], iou_sel.detach())
+    tot = ce + reg + w[2] * (lc_tok + lc_sel)
+    return tot, dict(ce=float(ce), reg=float(reg), conf=float(lc_sel), iou=float(iou_sel.mean()), top1=float((t[ar, out["idx"]] > 0.5 * t.max(-1).values).float().mean()))
+
+
 def sb_loss(out, gt, w=(5.0, 2.0, 1.0), sigma=0.005, ce_w=1.0):
+    if "boxes_tok" in out:
+        return dense_loss(out, gt, w)
     box, conf_logit = out["box"], out["conf_logit"]
     l1 = F.l1_loss(box, gt)
     iou, giou = iou_giou(box, gt)
@@ -98,9 +159,9 @@ def sb_loss(out, gt, w=(5.0, 2.0, 1.0), sigma=0.005, ce_w=1.0):
 
 # ---------------- model ----------------
 class SBModel(nn.Module):
-    def __init__(self, trunk, heads, tok, layers):
+    def __init__(self, trunk, heads, tok, layers, image_id=0, merge=2):
         super().__init__()
-        self.trunk, self.heads, self.tok, self.layers = trunk, heads, tok, layers
+        self.trunk, self.heads, self.tok, self.layers, self.image_id, self.merge = trunk, heads, tok, layers, image_id, merge
 
     def inner(self):
         m = self.trunk
@@ -111,8 +172,23 @@ class SBModel(nn.Module):
         am = batch["attention_mask"]
         assert bool(am[:, -1].all()), "last position must be a real token (LEFT padding)"
         out = self.inner()(**batch, use_cache=False)
-        h = out.last_hidden_state[:, -1]
-        return self.heads(h)
+        hs = out.last_hidden_state
+        if self.heads.mode != "dense":
+            return self.heads(hs[:, -1])
+        ids, grid = batch["input_ids"], batch["image_grid_thw"]
+        sm = self.merge
+        gh, gw = (grid[:, 1] // sm).tolist(), (grid[:, 2] // sm).tolist()
+        N = max(a * b for a, b in zip(gh, gw))
+        B, d = hs.shape[0], hs.shape[-1]
+        h_img = hs.new_zeros(B, N, d); mask = torch.zeros(B, N, dtype=torch.bool, device=hs.device); cent = torch.zeros(B, N, 2, device=hs.device)
+        for b in range(B):
+            pos = (ids[b] == self.image_id).nonzero().squeeze(-1)
+            n = gh[b] * gw[b]
+            assert len(pos) == n, (len(pos), n)
+            h_img[b, :n] = hs[b, pos]; mask[b, :n] = True
+            r, c = torch.arange(n, device=hs.device) // gw[b], torch.arange(n, device=hs.device) % gw[b]
+            cent[b, :n, 0] = (c + 0.5) / gw[b]; cent[b, :n, 1] = (r + 0.5) / gh[b]
+        return self.heads(hs[:, -1], h_img, mask, cent)
 
 
 def load(device, layers=0, rank=32, alpha=64, dropout=0.0, adapter=None, model_id=MODEL, train=True, head="reg"):
@@ -136,10 +212,12 @@ def load(device, layers=0, rank=32, alpha=64, dropout=0.0, adapter=None, model_i
                          target_modules="(" + LM_TARGETS + ")|(" + MERGER_TARGETS + ")")
         trunk = get_peft_model(base, cfg)
     d = base.config.text_config.hidden_size
-    heads = Heads(d, mode=head)
+    global QUERY_FIRST
+    QUERY_FIRST = head == "dense"
+    heads = DenseHeads(d) if head == "dense" else Heads(d, mode=head)
     if adapter and os.path.exists(os.path.join(adapter, "..", "heads.pt")):
         heads.load_state_dict(torch.load(os.path.join(adapter, "..", "heads.pt"), map_location="cpu"))
-    model = SBModel(trunk, heads, proc.tokenizer, layers or len(lm.layers)).to(device)
+    model = SBModel(trunk, heads, proc.tokenizer, layers or len(lm.layers), base.config.image_token_id, base.config.vision_config.spatial_merge_size).to(device)
     heads.float()
     ids = proc.tokenizer(BOX_TOKEN, add_special_tokens=False)["input_ids"]
     assert len(ids) == 1, f"{BOX_TOKEN} must be a single token, got {ids}"

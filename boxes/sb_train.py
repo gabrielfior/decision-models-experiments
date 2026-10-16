@@ -172,7 +172,7 @@ def train(argv=None, on_save=None):
     from PIL import Image
     torch.manual_seed(a.seed); random.seed(a.seed)
     os.makedirs(a.out, exist_ok=True)
-    rows = [json.loads(l) for l in open(os.path.join(a.data, a.jsonl))]
+    rows = [json.loads(l) for j in a.jsonl.split(",") for l in open(os.path.join(a.data, j))]
     if a.max_examples:
         rows = rows[:a.max_examples]
     proc, model = M.load(a.device, a.layers, model_id=a.model, head=a.head)
@@ -216,7 +216,7 @@ def train(argv=None, on_save=None):
             batch = {k: v.to(a.device) for k, v in batch.items()}
             with torch.autocast(a.device, dtype=torch.bfloat16):
                 out = model(batch)
-            out = {k: v.float() for k, v in out.items()}
+            out = {k: (v.float() if v.is_floating_point() else v) for k, v in out.items()}
             loss, parts = M.sb_loss(out, gt, w=(5.0, a.w_giou, 1.0), ce_w=a.ce_w)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(lora + heads, 1.0)
@@ -267,7 +267,7 @@ def _run(proc, model, items, maxside, bs, device, up=False):
         enc = {k: v.to(device) for k, v in enc.items()}
         with torch.no_grad(), torch.autocast(device, dtype=torch.bfloat16):
             out = model(enc)
-        box = out["box"].float().cpu().tolist(); conf = torch.sigmoid(out["conf_logit"].float()).cpu().tolist()
+        box = out["box"].float().cpu().tolist(); conf = (out["conf_prob"] if "conf_prob" in out else torch.sigmoid(out["conf_logit"].float())).float().cpu().tolist()
         mass = out["mass"].float().mean(-1).cpu().tolist() if "mass" in out else [None] * len(buf)
         res += [dict(id=x["id"], box=b, confidence=c, mass=m) for x, b, c, m in zip(buf, box, conf, mass)]
     return res

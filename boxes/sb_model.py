@@ -1,0 +1,187 @@
+"""Single-box (Option 1 / H1) model: image + query -> exactly one box + confidence, one forward pass, no text generation.
+
+Qwen3-VL-2B-Instruct trunk (vision tower frozen, LoRA r32/a64 on LM + merger), prompt = image + "Locate: {query}" + a [BOX] token
+(<|box_start|>, already in the vocab). Hidden state of the LAST position (left padding asserted) -> LayerNorm -> MLP -> 4 sigmoids
+(l,t,r,b as fractions); second MLP on the DETACHED hidden state predicts logit(IoU) of the DETACHED predicted box (= confidence).
+`--layers 16` truncates the LM to its first 16 layers (late-cut compatible with the 16-layer decider torso); no LM head is used.
+"""
+import json, math, os, random
+import torch, torch.nn as nn, torch.nn.functional as F
+
+MODEL = "Qwen/Qwen3-VL-2B-Instruct"
+LM_TARGETS = r".*language_model.*\.(q_proj|k_proj|v_proj|o_proj|gate_proj|up_proj|down_proj)"
+MERGER_TARGETS = r".*visual\.merger\.linear_fc[12]"
+BOX_TOKEN = "<|box_start|>"
+
+
+def prompt_text(query):
+    return (f"<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Locate: {query}<|im_end|>\n"
+            f"<|im_start|>assistant\n{BOX_TOKEN}")
+
+
+def fit_image(im, maxside):
+    """Longest side <= maxside, both sides multiples of 32 (patch16 x merge2); aspect ratio kept up to rounding."""
+    w, h = im.size
+    s = min(1.0, maxside / max(w, h))
+    nw, nh = max(64, round(w * s / 32) * 32), max(64, round(h * s / 32) * 32)
+    return im.convert("RGB").resize((nw, nh)) if (nw, nh) != (w, h) else im.convert("RGB")
+
+
+# ---------------- boxes ----------------
+def sort_box(b):
+    l, r = torch.minimum(b[..., 0], b[..., 2]), torch.maximum(b[..., 0], b[..., 2])
+    t, d = torch.minimum(b[..., 1], b[..., 3]), torch.maximum(b[..., 1], b[..., 3])
+    return torch.stack([l, t, r, d], -1)
+
+
+def iou_giou(a, b, eps=1e-7):
+    ix1, iy1 = torch.maximum(a[..., 0], b[..., 0]), torch.maximum(a[..., 1], b[..., 1])
+    ix2, iy2 = torch.minimum(a[..., 2], b[..., 2]), torch.minimum(a[..., 3], b[..., 3])
+    inter = (ix2 - ix1).clamp(min=0) * (iy2 - iy1).clamp(min=0)
+    aa = (a[..., 2] - a[..., 0]) * (a[..., 3] - a[..., 1]); ab = (b[..., 2] - b[..., 0]) * (b[..., 3] - b[..., 1])
+    union = aa + ab - inter + eps
+    iou = inter / union
+    cx1, cy1 = torch.minimum(a[..., 0], b[..., 0]), torch.minimum(a[..., 1], b[..., 1])
+    cx2, cy2 = torch.maximum(a[..., 2], b[..., 2]), torch.maximum(a[..., 3], b[..., 3])
+    c = (cx2 - cx1) * (cy2 - cy1) + eps
+    return iou, iou - (c - union) / c
+
+
+class Heads(nn.Module):
+    def __init__(self, d, hid=512):
+        super().__init__()
+        self.norm = nn.LayerNorm(d)
+        self.box = nn.Sequential(nn.Linear(d, hid), nn.GELU(), nn.Linear(hid, hid), nn.GELU(), nn.Linear(hid, 4))
+        self.conf = nn.Sequential(nn.Linear(d, hid // 2), nn.GELU(), nn.Linear(hid // 2, 1))
+
+    def forward(self, h):
+        h = self.norm(h.float())
+        box = sort_box(torch.sigmoid(self.box(h)))
+        conf_logit = self.conf(h.detach()).squeeze(-1)           # detached from trunk too
+        return box, conf_logit
+
+
+def sb_loss(box, conf_logit, gt, w=(5.0, 2.0, 1.0)):
+    l1 = F.l1_loss(box, gt)
+    iou, giou = iou_giou(box, gt)
+    lg = (1 - giou).mean()
+    target = iou.detach()
+    lc = F.binary_cross_entropy_with_logits(conf_logit, target)
+    return w[0] * l1 + w[1] * lg + w[2] * lc, dict(l1=float(l1), giou=float(lg), conf=float(lc), iou=float(iou.mean()))
+
+
+# ---------------- model ----------------
+class SBModel(nn.Module):
+    def __init__(self, trunk, heads, tok, layers):
+        super().__init__()
+        self.trunk, self.heads, self.tok, self.layers = trunk, heads, tok, layers
+
+    def inner(self):
+        m = self.trunk
+        return m.get_base_model().model if hasattr(m, "get_base_model") else m.model
+
+    def forward(self, batch):
+        assert self.tok.padding_side == "left"
+        am = batch["attention_mask"]
+        assert bool(am[:, -1].all()), "last position must be a real token (LEFT padding)"
+        out = self.inner()(**batch, use_cache=False)
+        h = out.last_hidden_state[:, -1]
+        return self.heads(h)
+
+
+def load(device, layers=0, rank=32, alpha=64, dropout=0.0, adapter=None, model_id=MODEL, train=True):
+    from peft import LoraConfig, PeftModel, get_peft_model
+    from transformers import AutoModelForImageTextToText, AutoProcessor
+    proc = AutoProcessor.from_pretrained(model_id)
+    proc.tokenizer.padding_side = "left"
+    base = AutoModelForImageTextToText.from_pretrained(model_id, dtype=torch.bfloat16)
+    lm = base.model.language_model
+    if layers and layers < len(lm.layers):
+        lm.layers = lm.layers[:layers]
+        base.config.text_config.num_hidden_layers = layers
+        lm.config.num_hidden_layers = layers
+    base.lm_head = nn.Identity()
+    for p in base.parameters():
+        p.requires_grad_(False)
+    if adapter:
+        trunk = PeftModel.from_pretrained(base, adapter, is_trainable=train)
+    else:
+        cfg = LoraConfig(r=rank, lora_alpha=alpha, lora_dropout=dropout, bias="none",
+                         target_modules="(" + LM_TARGETS + ")|(" + MERGER_TARGETS + ")")
+        trunk = get_peft_model(base, cfg)
+    d = base.config.text_config.hidden_size
+    heads = Heads(d)
+    if adapter and os.path.exists(os.path.join(adapter, "..", "heads.pt")):
+        heads.load_state_dict(torch.load(os.path.join(adapter, "..", "heads.pt"), map_location="cpu"))
+    model = SBModel(trunk, heads, proc.tokenizer, layers or len(lm.layers)).to(device)
+    heads.float()
+    ids = proc.tokenizer(BOX_TOKEN, add_special_tokens=False)["input_ids"]
+    assert len(ids) == 1, f"{BOX_TOKEN} must be a single token, got {ids}"
+    return proc, model
+
+
+def encode(proc, items, maxside):
+    """items: list of (PIL image, query). Left-padded batch (padding side re-asserted on every call)."""
+    proc.tokenizer.padding_side = "left"
+    ims = [fit_image(im, maxside) for im, _ in items]
+    enc = proc(text=[prompt_text(q) for _, q in items], images=ims, return_tensors="pt", padding=True)
+    assert proc.tokenizer.padding_side == "left"
+    assert bool(enc["attention_mask"][:, -1].all())
+    return enc
+
+
+# ---------------- scoring (own minimal scorer) ----------------
+def auroc(scores, labels):
+    pos = [s for s, l in zip(scores, labels) if l]; neg = [s for s, l in zip(scores, labels) if not l]
+    if not pos or not neg:
+        return float("nan")
+    order = sorted(range(len(scores)), key=lambda i: scores[i])
+    ranks = [0.0] * len(scores); i = 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and scores[order[j + 1]] == scores[order[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            ranks[order[k]] = (i + j) / 2 + 1
+        i = j + 1
+    rp = sum(r for r, l in zip(ranks, labels) if l)
+    return (rp - len(pos) * (len(pos) + 1) / 2) / (len(pos) * len(neg))
+
+
+def ece(conf, correct, bins=10):
+    n, e = len(conf), 0.0
+    for b in range(bins):
+        idx = [i for i, c in enumerate(conf) if (b / bins <= c < (b + 1) / bins) or (b == bins - 1 and c == 1.0)]
+        if idx:
+            e += len(idx) / n * abs(sum(conf[i] for i in idx) / len(idx) - sum(correct[i] for i in idx) / len(idx))
+    return e
+
+
+def np_iou(a, b):
+    ix = max(0, min(a[2], b[2]) - max(a[0], b[0])); iy = max(0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    u = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / u if u > 0 else 0.0
+
+
+def metrics(rows):
+    """rows: dicts with iou, confidence."""
+    n = len(rows)
+    if not n:
+        return {}
+    ious = [r["iou"] for r in rows]; conf = [r["confidence"] for r in rows]; ok = [i >= 0.5 for i in ious]
+    return dict(n=n, acc50=sum(ok) / n, acc75=sum(i >= 0.75 for i in ious) / n, miou=sum(ious) / n,
+                auroc=auroc(conf, ok), ece=ece(conf, [float(o) for o in ok]), mean_conf=sum(conf) / n)
+
+
+def score_preds(preds, gts, src_of=None):
+    """preds: {id: {box, confidence}} ; gts: {id: box}. Boxes fractions ltrb. Returns overall + per-source metrics."""
+    rows = []
+    for k, g in gts.items():
+        p = preds.get(k)
+        rows.append(dict(id=k, src=(src_of or {}).get(k, k.split("|")[0].split(":")[0]),
+                         iou=np_iou(p["box"], g) if p else 0.0, confidence=p["confidence"] if p else 0.0))
+    out = {"all": metrics(rows)}
+    for s in sorted({r["src"] for r in rows}):
+        out[s] = metrics([r for r in rows if r["src"] == s])
+    return out

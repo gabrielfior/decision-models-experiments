@@ -114,7 +114,7 @@ class DenseHeads(nn.Module):
         idx = logits.argmax(-1)
         ar = torch.arange(len(idx), device=idx.device)
         peak = p[ar, idx]
-        return dict(box=boxes[ar, idx], conf_logit=iou_logit[ar, idx], conf_prob=peak * torch.sigmoid(iou_logit[ar, idx]), mass=peak[:, None],
+        return dict(box=boxes[ar, idx], conf_logit=iou_logit[ar, idx], conf_prob=torch.sigmoid(iou_logit[ar, idx]), mass=peak[:, None],
                     logits=logits, boxes_tok=boxes, iou_tok=iou_logit, cent=cent, mask=mask, idx=idx)
 
 

@@ -175,7 +175,11 @@ def train(argv=None, on_save=None):
     rows = [json.loads(l) for j in a.jsonl.split(",") for l in open(os.path.join(a.data, j))]
     if a.max_examples:
         rows = rows[:a.max_examples]
-    proc, model = M.load(a.device, a.layers, model_id=a.model, head=a.head)
+    ad, start = None, 0
+    if os.path.exists(f"{a.out}/run.json") and os.path.exists(f"{a.out}/adapter") and os.path.exists(f"{a.out}/heads.pt"):
+        start = int(json.load(open(f"{a.out}/run.json"))["step"]); ad = f"{a.out}/adapter"
+        print(f"RESUME from step {start}", flush=True)
+    proc, model = M.load(a.device, a.layers, model_id=a.model, head=a.head, adapter=ad, train=True)
     if a.grad_ckpt:
         model.trunk.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False}); model.trunk.enable_input_require_grads()
     lora = [p for p in model.trunk.parameters() if p.requires_grad]
@@ -184,7 +188,7 @@ def train(argv=None, on_save=None):
     opt = torch.optim.AdamW([dict(params=lora, lr=a.lr), dict(params=heads, lr=a.head_lr)], weight_decay=0.0, betas=(0.9, 0.99))
     total = a.max_steps or int(a.epochs * len(rows) / a.bs)
     warm = max(1, int(0.05 * total))
-    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s + 1) / warm) * (0.5 * (1 + math.cos(math.pi * min(1, s / total))) * 0.97 + 0.03))
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s + start + 1) / warm) * (0.5 * (1 + math.cos(math.pi * min(1, (s + start) / total))) * 0.97 + 0.03))
 
     def collate(b):
         items, gts = [], []
@@ -197,12 +201,12 @@ def train(argv=None, on_save=None):
         enc["gt"] = torch.tensor(gts, dtype=torch.float32)
         return enc
 
-    dl = torch.utils.data.DataLoader(rows, batch_size=a.bs, shuffle=True, generator=torch.Generator().manual_seed(a.seed), num_workers=a.workers,
+    dl = torch.utils.data.DataLoader(rows, batch_size=a.bs, shuffle=True, generator=torch.Generator().manual_seed(a.seed + start), num_workers=a.workers,
                                      collate_fn=collate, drop_last=True, persistent_workers=a.workers > 0)
     print(f"{len(rows)} examples, {total} steps, layers {model.layers}", flush=True)
     model.train()
     log = open(os.path.join(a.out, "train_log.jsonl"), "a")
-    t0, step, ema, done = time.time(), 0, None, False
+    t0, step, ema, done = time.time(), start, None, start >= total
 
     def save():
         model.trunk.save_pretrained(os.path.join(a.out, "adapter"))

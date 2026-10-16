@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 image = (modal.Image.debian_slim(python_version="3.12")
     .pip_install("torch==2.8.0", "torchvision==0.23.0", index_url="https://download.pytorch.org/whl/cu128")
     .pip_install("transformers==5.17.0", "peft==0.21.0", "accelerate>=1.15.0", "datasets>=3.0", "huggingface-hub>=0.30",
-                 "safetensors>=0.4", "numpy>=2.0", "pillow", "pyarrow")
+                 "safetensors>=0.4", "numpy>=2.0", "pillow", "pyarrow", "flash-linear-attention==0.5.2")
     .env({"HF_HOME": f"{V}/hf", "TOKENIZERS_PARALLELISM": "false", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
     .add_local_dir(HERE, remote_path="/root/boxes", ignore=["__pycache__", "*.json", "*.jsonl", "*.parquet", "*.pkl", "clefdata", "pull", "data_dbg", "out_dbg*"]))
 app = modal.App("boxes-sb", image=image)
@@ -128,7 +128,8 @@ def _zeroshot(tag: str, model_id: str, maxside: int, limit: int, bs: int, bench:
         chunk = rows[i:i + bs]
         tok.padding_side = "left"
         ims = [M.fit_image(Image.open(io.BytesIO(r["image"])), maxside) for r in chunk]
-        texts = [f"<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>{ZS_PROMPT.format(q=r['query'])}<|im_end|>\n<|im_start|>assistant\n" for r in chunk]
+        pre = "<think>\n\n</think>\n\n" if ("qwen3.5" in model_id.lower() or "clef" in model_id.lower()) else ""
+        texts = [f"<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>{ZS_PROMPT.format(q=r['query'])}<|im_end|>\n<|im_start|>assistant\n{pre}" for r in chunk]
         enc = proc(text=texts, images=ims, return_tensors="pt", padding=True)
         assert tok.padding_side == "left" and bool(enc["attention_mask"][:, -1].all())
         enc = {k: v.to("cuda") for k, v in enc.items()}
@@ -154,6 +155,12 @@ def _zeroshot(tag: str, model_id: str, maxside: int, limit: int, bs: int, bench:
     return _finish(sb_bench, rows, preds, tag)
 
 
+_RET = modal.Retries(max_retries=3, initial_delay=0.0)
+_train_big = app.function(name="_train_big", gpu="A100-80GB", volumes={V: VOL}, timeout=int(4 * 3600), cpu=8, memory=65536, retries=_RET)(_train.get_raw_f())
+_eval_big = app.function(name="_eval_big", gpu="A100-80GB", volumes={V: VOL}, timeout=int(1.5 * 3600), cpu=8, memory=65536)(_eval.get_raw_f())
+_zeroshot_big = app.function(name="_zeroshot_big", gpu="A100-80GB", volumes={V: VOL}, timeout=int(2 * 3600), cpu=8, memory=65536)(_zeroshot.get_raw_f())
+
+
 @app.local_entrypoint()
 def build(shards: int = 4, max_ref: int = 14000, max_cat: int = 9000, dst: str = "data_train", plus: bool = False):
     _build.remote(shards, max_ref, max_cat, dst, plus)
@@ -167,19 +174,21 @@ def build_rf(dst: str = "data_train2", per_ds: int = 60):
 @app.local_entrypoint()
 def train(name: str, layers: int = 0, epochs: float = 1.0, bs: int = 16, lr: float = 1.5e-4, head_lr: float = 1e-3, maxside: int = 448,
           max_minutes: float = 70, max_steps: int = 0, model: str = "Qwen/Qwen3-VL-2B-Instruct",
-          data: str = "data_train", head: str = "reg", jsonl: str = "train.jsonl", w_giou: float = 2.0, crop_aug: float = 0.0, workers: int = 6):
+          data: str = "data_train", head: str = "reg", jsonl: str = "train.jsonl", w_giou: float = 2.0, crop_aug: float = 0.0, workers: int = 6, big: bool = False, bs_unused: int = 0, grad_ckpt: bool = False):
     argv = ["--layers", str(layers), "--epochs", str(epochs), "--bs", str(bs), "--lr", str(lr), "--head-lr", str(head_lr),
             "--maxside", str(maxside), "--max-minutes", str(max_minutes), "--save-every", "300", "--model", model, "--head", head, "--jsonl", jsonl, "--w-giou", str(w_giou), "--crop-aug", str(crop_aug), "--workers", str(workers)]
     if max_steps:
         argv += ["--max-steps", str(max_steps)]
-    _train.remote(name, argv, data)
+    if grad_ckpt:
+        argv += ["--grad-ckpt"]
+    (_train_big if big else _train).remote(name, argv, data)
 
 
 @app.local_entrypoint()
-def evaluate(tag: str, run: str, maxside: int = 448, limit: int = 0, bs: int = 32, layers: int = 0, model: str = "Qwen/Qwen3-VL-2B-Instruct", refine: int = 0, bench: str = "sb_bench.parquet"):
-    _eval.remote(tag, run, maxside, limit, bs, layers, model, refine, bench)
+def evaluate(tag: str, run: str, maxside: int = 448, limit: int = 0, bs: int = 32, layers: int = 0, model: str = "Qwen/Qwen3-VL-2B-Instruct", refine: int = 0, bench: str = "sb_bench.parquet", big: bool = False):
+    (_eval_big if big else _eval).remote(tag, run, maxside, limit, bs, layers, model, refine, bench)
 
 
 @app.local_entrypoint()
-def zeroshot(tag: str, model: str = "Qwen/Qwen3-VL-2B-Instruct", maxside: int = 448, limit: int = 0, bs: int = 16, bench: str = "sb_bench.parquet"):
-    _zeroshot.remote(tag, model, maxside, limit, bs, bench)
+def zeroshot(tag: str, model: str = "Qwen/Qwen3-VL-2B-Instruct", maxside: int = 448, limit: int = 0, bs: int = 16, bench: str = "sb_bench.parquet", big: bool = False):
+    (_zeroshot_big if big else _zeroshot).remote(tag, model, maxside, limit, bs, bench)

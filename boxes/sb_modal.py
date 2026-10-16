@@ -88,7 +88,7 @@ def _eval(tag: str, run: str, maxside: int, limit: int, bs: int, layers: int, mo
     model.eval()
     byid = {r["id"]: r for r in rows}
     items = ({"id": r["id"], "image": Image.open(io.BytesIO(r["image"])).convert("RGB"), "query": r["query"]} for r in rows)
-    preds, preds1, predsm, t0 = {}, {}, {}, time.time()
+    preds, preds1, predsm, combos, t0 = {}, {}, {}, {}, time.time()
     for p in sb_train.predict_items(proc, model, items, maxside, bs, refine=refine):
         r = byid[p["id"]]
         sc = lambda b: [b[0] * r["w"], b[1] * r["h"], b[2] * r["w"], b[3] * r["h"]]
@@ -97,10 +97,15 @@ def _eval(tag: str, run: str, maxside: int, limit: int, bs: int, layers: int, mo
             predsm[p["id"]] = dict(box=sc(p["box"]), confidence=(p["confidence"] * p["mass"]) ** 0.5)
         if "box1" in p:
             preds1[p["id"]] = dict(box=sc(p["box1"]), confidence=p["confidence1"])
+            c1, c2 = p["confidence1"], p["confidence"]
+            for nm, cv in (("cmin", min(c1, c2)), ("cgeo", (c1 * c2) ** 0.5), ("cp1", c1)):
+                combos.setdefault(nm, {})[p["id"]] = dict(box=sc(p["box"]), confidence=cv)
     print(f"predicted {len(preds)} in {time.time() - t0:.0f}s", flush=True)
     if preds1:
         print("--- pass 1 only", flush=True); _finish(sb_bench, rows, preds1, tag + "_pass1")
-    if predsm:
+    for nm, pc in combos.items():
+        print(f"--- refine, confidence {nm}", flush=True); _finish(sb_bench, rows, pc, tag + "_" + nm)
+    if predsm and not combos:
         print("--- conf = sqrt(iou_head * mass)", flush=True); _finish(sb_bench, rows, predsm, tag + "_massconf")
     return _finish(sb_bench, rows, preds, tag)
 

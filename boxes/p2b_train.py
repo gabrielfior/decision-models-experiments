@@ -117,6 +117,28 @@ def merge(dst, seed=0, extra=()):
     print(f"merged {len(rows)} rows, boxes {sum(len(r['boxes']) for r in rows)}", flush=True)
 
 
+def mix(dst, specs, seed=0):
+    """specs: list of 'dirname:max_rows' (dirs under the same parent as DST, each with rows_*.jsonl or train.jsonl); image paths are
+    rewritten to ../<dirname>/images/..; each source is subsampled to max_rows (0 = all). Writes DST/train.jsonl."""
+    os.makedirs(dst, exist_ok=True)
+    rng = random.Random(seed)
+    parent, out = os.path.dirname(dst.rstrip("/")), []
+    for sp in specs:
+        d, n, *pat = sp.split(":")
+        files = sorted(glob.glob(f"{parent}/{d}/{pat[0] if pat else 'rows_*.jsonl'}")) or [f"{parent}/{d}/train.jsonl"]
+        rows = [json.loads(l) for f in files for l in open(f)]
+        if int(n) and len(rows) > int(n):
+            rows = rng.sample(rows, int(n))
+        for r in rows:
+            r["image"] = f"../{d}/{r['image']}"
+        print(f"{d}: {len(rows)} rows, boxes {sum(len(r['boxes']) for r in rows)}", flush=True)
+        out += rows
+    rng.shuffle(out)
+    with open(f"{dst}/train.jsonl", "w") as f:
+        f.writelines(json.dumps(r) + "\n" for r in out)
+    print(f"mixed {len(out)} rows", flush=True)
+
+
 def lr_lambda(sched, total):
     warm = max(1, int(0.05 * total))
     if sched == "wsd":            # warmup 5%, constant to 70%, linear decay to 0
@@ -198,5 +220,7 @@ if __name__ == "__main__":
         ap = argparse.ArgumentParser(); ap.add_argument("--dst"); ap.add_argument("--patch", type=int); ap.add_argument("--maxpix", type=int, default=448)
         ap.add_argument("--max-images", type=int, default=12000)
         x = ap.parse_args(sys.argv[2:]); build_obj365(x.dst, x.patch, x.maxpix, x.max_images)
+    elif c == "mix":
+        mix(sys.argv[2], sys.argv[3:])
     elif c == "merge":
         merge(sys.argv[2], extra=sys.argv[3:])

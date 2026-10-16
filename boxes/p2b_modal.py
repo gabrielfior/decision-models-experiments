@@ -83,6 +83,20 @@ def merge(dst: str, extra: str = ""):
     _merge.remote(dst, [e for e in extra.split(",") if e])
 
 
+@app.function(volumes={V: VOL}, timeout=1800, cpu=4, memory=16384)
+def _mix(dst: str, specs: list[str]):
+    import sys
+    sys.path.insert(0, "/root/boxes")
+    import p2b_train
+    p2b_train.mix(f"{V}/boxes/{dst}", specs)
+    VOL.commit()
+
+
+@app.local_entrypoint()
+def mix(dst: str, specs: str):
+    _mix.remote(dst, specs.split(","))
+
+
 @app.local_entrypoint()
 def train(name: str, data: str = "data_std_coco", extra: str = "", max_minutes: float = 120):
     _train.remote(name, data, ["--max-minutes", str(max_minutes), *extra.split()])

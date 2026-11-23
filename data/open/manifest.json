@@ -1,9 +1,9 @@
 {
  "seed": 20261123,
  "builder": "inkling/build_open_data.py",
- "rows": 60142,
+ "rows": 60120,
  "by_qtype": {
-  "noul": 21642,
+  "noul": 21620,
   "choice": 30000,
   "score": 8500
  },
@@ -14,28 +14,29 @@
  },
  "state_chars": 1500,
  "contamination": {
-  "rule": "drop a row if any field (state, instructions, option keys/descriptions) shares a lowercased whitespace-token 8-gram with a JevBench public item (original/easy/hard: state, instructions, criteria) or with a row of the committed dev split (prepare.load_split('dev')); states under 8 words are also dropped when they equal a protected field or line (any length) or occur inside one (5-7 words)",
+  "rule": "drop a row if any field (state, instructions, option keys/descriptions) shares a lowercased whitespace-token 8-gram with a JevBench public item (original/easy/hard: state, instructions, criteria) or with a row of the committed dev split (prepare.load_split('dev')). Stricter extras: the same test on punctuation-stripped tokens (reason *_normalised_only), and states under 8 words are dropped when they equal a protected field or line or (5-7 words) occur inside one (reason *_short_state)",
   "self_test": "passed",
   "templates_checked": true,
-  "candidates_checked": 87643,
-  "dropped_rows": 102,
+  "candidates_checked": 87720,
+  "dropped_rows": 119,
   "dropped_by_reason (a row can match several)": {
    "dev_8gram": 93,
-   "dev_short_state": 2,
+   "dev_8gram_normalised_only": 12,
+   "dev_short_state": 3,
    "jevbench_8gram": 4,
-   "jevbench_short_state": 3
+   "jevbench_short_state": 7
   },
   "contaminated_rows_in_output": 0
  },
  "duplicates_skipped": {
-  "same_state": 98,
-  "same_source_item": 2445
+  "same_state": 172,
+  "same_source_item": 2430
  },
  "validation": {
-  "rows": 60142,
+  "rows": 60120,
   "families": 24,
   "contaminated_after_build": 0,
-  "inkling_load_rows_open": 60142
+  "inkling_load_rows_open": 60120
  },
  "families": {
   "open_snli": {
@@ -66,7 +67,6 @@
    "gold_buckets": 3,
    "rows": 4000,
    "source_items": 199690,
-   "seconds": 9.3,
    "candidates_checked": 5750,
    "duplicate_source_item": 207
   },
@@ -87,9 +87,9 @@
      "1": 1500
     },
     "choice": {
-     "0": 509,
-     "1": 495,
-     "2": 496
+     "0": 486,
+     "1": 521,
+     "2": 493
     }
    },
    "n_options_range": [
@@ -99,11 +99,11 @@
    "gold_buckets": 3,
    "rows": 4500,
    "source_items": 200000,
-   "seconds": 3.5,
-   "candidates_checked": 6311,
-   "dropped_contamination": 9,
+   "candidates_checked": 6319,
+   "dropped_contamination": 17,
    "dropped_dev_8gram": 9,
-   "duplicate_source_item": 302
+   "dropped_dev_8gram_normalised_only": 8,
+   "duplicate_source_item": 306
   },
   "open_boolq": {
    "hf_id": "google/boolq",
@@ -122,11 +122,12 @@
    },
    "rows": 2800,
    "source_items": 9427,
-   "seconds": 1.4,
-   "candidates_checked": 3159,
-   "dropped_contamination": 77,
+   "candidates_checked": 3169,
+   "dropped_contamination": 80,
    "dropped_dev_8gram": 77,
-   "duplicate_source_item": 435
+   "dropped_dev_8gram_normalised_only": 3,
+   "duplicate_source_item": 439,
+   "duplicate_state": 7
   },
   "open_squad_v2": {
    "hf_id": "rajpurkar/squad_v2",
@@ -151,10 +152,10 @@
    },
    "rows": 3200,
    "source_items": 19029,
-   "seconds": 3.0,
-   "candidates_checked": 3527,
-   "dropped_contamination": 3,
-   "dropped_dev_8gram": 3
+   "candidates_checked": 3528,
+   "dropped_contamination": 4,
+   "dropped_dev_8gram": 3,
+   "dropped_dev_8gram_normalised_only": 1
   },
   "open_civil_comments": {
    "hf_id": "google/civil_comments",
@@ -181,9 +182,9 @@
    },
    "rows": 5000,
    "source_items": 400000,
-   "seconds": 6.5,
-   "candidates_checked": 7302,
-   "duplicate_source_item": 40
+   "candidates_checked": 7306,
+   "duplicate_source_item": 37,
+   "duplicate_state": 4
   },
   "open_prosocial": {
    "hf_id": "allenai/prosocial-dialog",
@@ -205,9 +206,9 @@
    },
    "rows": 2000,
    "source_items": 42304,
-   "seconds": 3.0,
-   "candidates_checked": 4000,
-   "duplicate_source_item": 2
+   "candidates_checked": 4001,
+   "duplicate_source_item": 2,
+   "duplicate_state": 1
   },
   "open_helpsteer2": {
    "hf_id": "nvidia/HelpSteer2",
@@ -229,9 +230,9 @@
    },
    "rows": 3000,
    "source_items": 20324,
-   "seconds": 5.0,
-   "candidates_checked": 6000,
-   "duplicate_source_item": 3
+   "candidates_checked": 6009,
+   "duplicate_source_item": 3,
+   "duplicate_state": 9
   },
   "open_fin_sentiment": {
    "hf_id": "zeroshot/twitter-financial-news-sentiment",
@@ -251,9 +252,9 @@
    },
    "rows": 1500,
    "source_items": 9543,
-   "seconds": 1.2,
-   "candidates_checked": 3000,
-   "duplicate_source_item": 47
+   "candidates_checked": 3002,
+   "duplicate_source_item": 47,
+   "duplicate_state": 2
   },
   "open_fin_topic": {
    "hf_id": "zeroshot/twitter-financial-news-topic",
@@ -266,22 +267,22 @@
    },
    "label_hist": {
     "choice": {
-     "0": 181,
+     "0": 184,
      "1": 229,
-     "2": 217,
+     "2": 214,
      "3": 216,
      "4": 179,
-     "5": 153,
-     "6": 112,
-     "7": 115,
-     "8": 119,
+     "5": 151,
+     "6": 114,
+     "7": 114,
+     "8": 122,
      "9": 87,
-     "10": 60,
-     "11": 70,
-     "12": 71,
-     "13": 42,
-     "14": 52,
-     "15": 26,
+     "10": 58,
+     "11": 72,
+     "12": 70,
+     "13": 41,
+     "14": 51,
+     "15": 27,
      "16": 26,
      "17": 22,
      "18": 15,
@@ -295,12 +296,11 @@
    "gold_buckets": 20,
    "rows": 2000,
    "source_items": 16990,
-   "seconds": 1.6,
-   "candidates_checked": 3663,
+   "candidates_checked": 3667,
    "dropped_contamination": 1,
    "dropped_dev_8gram": 1,
-   "duplicate_source_item": 744,
-   "duplicate_state": 14
+   "duplicate_source_item": 743,
+   "duplicate_state": 19
   },
   "open_clinc": {
    "hf_id": "clinc/clinc_oos",
@@ -314,27 +314,26 @@
    },
    "label_hist": {
     "choice": {
-     "0": 306,
-     "1": 320,
-     "2": 305,
-     "3": 318,
-     "4": 258,
-     "5": 234,
-     "6": 195,
-     "7": 202,
-     "8": 132,
-     "9": 116,
-     "10": 121,
-     "11": 115,
-     "12": 88,
-     "13": 79,
-     "14": 78,
-     "15": 54,
-     "16": 37,
-     "17": 19,
-     "18": 15,
-     "19": 5,
-     "20": 3
+     "0": 314,
+     "1": 331,
+     "2": 295,
+     "3": 313,
+     "4": 254,
+     "5": 260,
+     "6": 180,
+     "7": 150,
+     "8": 170,
+     "9": 132,
+     "10": 106,
+     "11": 103,
+     "12": 97,
+     "13": 77,
+     "14": 59,
+     "15": 50,
+     "16": 42,
+     "17": 32,
+     "18": 21,
+     "19": 14
     },
     "noul": {
      "0": 1000,
@@ -343,17 +342,17 @@
    },
    "n_options_range": [
     4,
-    21
+    20
    ],
    "gold_buckets": 151,
    "rows": 5000,
    "source_items": 15250,
-   "seconds": 2.3,
-   "candidates_checked": 8245,
-   "dropped_contamination": 5,
+   "candidates_checked": 8253,
+   "dropped_contamination": 7,
    "dropped_dev_8gram": 2,
    "dropped_dev_short_state": 2,
-   "dropped_jevbench_short_state": 1
+   "dropped_jevbench_short_state": 3,
+   "duplicate_state": 6
   },
   "open_massive": {
    "hf_id": "mteb/amazon_massive_intent",
@@ -370,7 +369,7 @@
      "0": 266,
      "1": 261,
      "2": 283,
-     "3": 215,
+     "3": 216,
      "4": 203,
      "5": 221,
      "6": 168,
@@ -380,7 +379,7 @@
      "10": 108,
      "11": 95,
      "12": 67,
-     "13": 56,
+     "13": 55,
      "14": 55,
      "15": 40,
      "16": 28,
@@ -396,12 +395,11 @@
    "gold_buckets": 60,
    "rows": 2500,
    "source_items": 11514,
-   "seconds": 1.8,
-   "candidates_checked": 4462,
-   "dropped_contamination": 2,
-   "dropped_jevbench_short_state": 2,
+   "candidates_checked": 4465,
+   "dropped_contamination": 4,
+   "dropped_jevbench_short_state": 4,
    "duplicate_source_item": 25,
-   "duplicate_state": 15
+   "duplicate_state": 17
   },
   "open_go_emotions": {
    "hf_id": "google-research-datasets/go_emotions",
@@ -414,18 +412,18 @@
    },
    "label_hist": {
     "choice": {
-     "0": 253,
-     "1": 325,
-     "2": 272,
-     "3": 277,
-     "4": 232,
-     "5": 198,
-     "6": 150,
-     "7": 119,
-     "8": 70,
-     "9": 50,
-     "10": 38,
-     "11": 16
+     "0": 258,
+     "1": 319,
+     "2": 285,
+     "3": 272,
+     "4": 217,
+     "5": 207,
+     "6": 146,
+     "7": 115,
+     "8": 80,
+     "9": 49,
+     "10": 35,
+     "11": 17
     }
    },
    "n_options_range": [
@@ -435,9 +433,11 @@
    "gold_buckets": 28,
    "rows": 2000,
    "source_items": 36308,
-   "seconds": 2.7,
-   "candidates_checked": 3695,
-   "duplicate_source_item": 68
+   "candidates_checked": 3705,
+   "dropped_contamination": 1,
+   "dropped_dev_short_state": 1,
+   "duplicate_source_item": 48,
+   "duplicate_state": 10
   },
   "open_commonsense_qa": {
    "hf_id": "tau/commonsense_qa",
@@ -464,7 +464,6 @@
    "gold_buckets": 1,
    "rows": 2000,
    "source_items": 9741,
-   "seconds": 1.2,
    "candidates_checked": 2400
   },
   "open_arc": {
@@ -494,7 +493,6 @@
    "gold_buckets": 1,
    "rows": 2500,
    "source_items": 3370,
-   "seconds": 2.0,
    "candidates_checked": 3000,
    "duplicate_source_item": 8
   },
@@ -510,10 +508,10 @@
    "label_hist": {
     "choice": {
      "0": 252,
-     "1": 270,
-     "2": 245,
-     "3": 241,
-     "4": 237,
+     "1": 271,
+     "2": 244,
+     "3": 240,
+     "4": 238,
      "5": 257,
      "6": 243,
      "7": 255
@@ -526,10 +524,9 @@
    "gold_buckets": 1,
    "rows": 2000,
    "source_items": 8134,
-   "seconds": 1.2,
-   "candidates_checked": 2438,
-   "duplicate_source_item": 77,
-   "duplicate_state": 38
+   "candidates_checked": 2442,
+   "duplicate_source_item": 78,
+   "duplicate_state": 42
   },
   "open_cosmos_qa": {
    "hf_id": "allenai/cosmos_qa",
@@ -556,7 +553,6 @@
    "gold_buckets": 1,
    "rows": 3000,
    "source_items": 25262,
-   "seconds": 2.3,
    "candidates_checked": 3601,
    "dropped_contamination": 1,
    "dropped_dev_8gram": 1,
@@ -587,7 +583,6 @@
    "gold_buckets": 1,
    "rows": 1500,
    "source_items": 39905,
-   "seconds": 1.8,
    "candidates_checked": 1800
   },
   "open_aqua_rat": {
@@ -601,11 +596,11 @@
    },
    "label_hist": {
     "choice": {
-     "0": 421,
-     "1": 363,
+     "0": 422,
+     "1": 361,
      "2": 420,
      "3": 396,
-     "4": 400
+     "4": 401
     }
    },
    "n_options_range": [
@@ -615,10 +610,9 @@
    "gold_buckets": 1,
    "rows": 2000,
    "source_items": 40000,
-   "seconds": 1.4,
-   "candidates_checked": 2401,
+   "candidates_checked": 2409,
    "duplicate_source_item": 31,
-   "duplicate_state": 1
+   "duplicate_state": 9
   },
   "open_gsm8k": {
    "hf_id": "openai/gsm8k",
@@ -637,7 +631,6 @@
    },
    "rows": 2500,
    "source_items": 7473,
-   "seconds": 1.3,
    "candidates_checked": 2750
   },
   "open_spider": {
@@ -664,7 +657,6 @@
    "gold_buckets": 1,
    "rows": 2000,
    "source_items": 7000,
-   "seconds": 2.1,
    "candidates_checked": 2400
   },
   "open_ledgar": {
@@ -708,12 +700,11 @@
    "gold_buckets": 100,
    "rows": 2500,
    "source_items": 60000,
-   "seconds": 5.5,
-   "candidates_checked": 4966,
+   "candidates_checked": 4970,
    "dropped_contamination": 4,
    "dropped_jevbench_8gram": 4,
    "duplicate_source_item": 6,
-   "duplicate_state": 11
+   "duplicate_state": 15
   },
   "open_unfair_tos": {
    "hf_id": "coastalcph/lex_glue",
@@ -733,7 +724,6 @@
    },
    "rows": 1240,
    "source_items": 5532,
-   "seconds": 1.0,
    "candidates_checked": 1313,
    "duplicate_source_item": 38
   },
@@ -754,8 +744,8 @@
    },
    "rows": 406,
    "source_items": 546,
-   "seconds": 1.1,
-   "candidates_checked": 427
+   "candidates_checked": 428,
+   "duplicate_state": 1
   },
   "open_jailbreak": {
    "hf_id": "jackhhao/jailbreak-classification",
@@ -764,20 +754,19 @@
    "revision": "2f2ceeb39658696fd3f462403562b6eea5306287",
    "license": "apache-2.0",
    "by_qtype": {
-    "noul": 996
+    "noul": 974
    },
    "label_hist": {
     "noul": {
-     "0": 498,
-     "1": 498
+     "0": 487,
+     "1": 487
     }
    },
-   "rows": 996,
+   "rows": 974,
    "source_items": 1044,
-   "seconds": 1.1,
    "candidates_checked": 1033,
    "duplicate_source_item": 11,
-   "duplicate_state": 19
+   "duplicate_state": 30
   }
  },
  "rejected_sources": [
@@ -845,6 +834,5 @@
    "hf_id": "google-research-datasets/schema_guided_dstc8",
    "reason": "cc-by-sa-4.0 but the parquet conversion is broken"
   }
- ],
- "build_seconds": 67.7
+ ]
 }

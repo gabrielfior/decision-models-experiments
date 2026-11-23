@@ -1266,13 +1266,12 @@ def main(argv=None):
         "families": {f"open_{fam}": {"hf_id": SOURCES[fam]["hf"], "config": SOURCES[fam]["config"], "split": SPLIT,
                                      "revision": SOURCES[fam]["rev"], "license": SOURCES[fam]["license"],
                                      **({"license_note": SOURCES[fam]["note"]} if "note" in SOURCES[fam] else {}),
-                                     **info} for fam, info in fam_info.items()},
+                                     **{k: v for k, v in info.items() if k != "seconds"}} for fam, info in fam_info.items()},
         "rejected_sources": [{"hf_id": h, "reason": why} for h, why in REJECTED],
-        "build_seconds": round(time.time() - t0, 1),
-    }
+    }                                           # no timings, so a rebuild reproduces the manifest byte for byte
     (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
     print(json.dumps({"rows": len(rows), "by_qtype": manifest["by_qtype"], "dropped": tot["dropped_contamination"],
-                      "seconds": manifest["build_seconds"]}))
+                      "seconds": round(time.time() - t0, 1)}))
 
 
 if __name__ == "__main__":

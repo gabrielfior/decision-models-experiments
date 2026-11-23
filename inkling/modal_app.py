@@ -28,7 +28,7 @@ image = (
                  "safetensors>=0.4", "numpy>=2.0", "kernels")
     .env({"HF_HOME": f"{V}/hf", "TOKENIZERS_PARALLELISM": "false", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
           "INKLING_RUNS": f"{V}/runs", "HF_XET_HIGH_PERFORMANCE": "1"})
-    .add_local_python_source("prepare", "head")
+    .add_local_python_source("prepare", "head", "serve")
     .add_local_dir("data/splits", remote_path="/root/data/splits")
     .add_local_dir("data/raw", remote_path="/root/data/raw")
     .add_local_dir("data/open", remote_path="/root/data/open")

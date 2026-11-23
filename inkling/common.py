@@ -141,7 +141,7 @@ def collate(encs: list[dict], pad_id: int, device: str = "cuda"):
     pad_left = torch.tensor([L - len(e["ids"]) for e in encs])
     prefix_end = torch.tensor([L - len(e["ids"]) + e["prefix_len"] for e in encs])
     return {"ids": ids.to(device), "attn": attn.to(device), "omask": omask.to(device), "labels": labels.to(device),
-            "pad_left": pad_left.to(device), "prefix_end": prefix_end.to(device), "nmax": nmax}
+            "pad_left": pad_left.to(device), "prefix_end": prefix_end.to(device), "nmax": nmax, "encs": encs}
 
 
 # ----------------------------------------------------------------------------- data
@@ -292,13 +292,14 @@ def fit_temps(preds: list[dict]) -> dict:
     return out
 
 
-def predict(model, tok, rows, codes, score_fn, orders=("identity",), batch_size: int = 8, device: str = "cuda") -> list[dict]:
+def predict(model, tok, rows, codes, score_fn, orders=("identity",), batch_size: int = 8, device: str = "cuda",
+            encode_fn=None) -> list[dict]:
     """score_fn(model, batch) -> (B, nmax) logits. Returns preds for metrics()/fit_temps()."""
     import torch
     preds = [{"id": r["id"], "qtype": r["qtype"], "label": r["label"], "logits_by_order": []} for r in rows]
     pad = tok.pad_token_id if tok.pad_token_id is not None else 0
     for order in orders:
-        encs = [encode(tok, r, codes, order) for r in rows]
+        encs = [(encode_fn or encode)(tok, r, codes, order) for r in rows]
         idx = sorted(range(len(encs)), key=lambda i: len(encs[i]["ids"]))
         for s in range(0, len(idx), batch_size):
             chunk = [encs[i] for i in idx[s: s + batch_size]]

@@ -54,7 +54,8 @@ def attach_lora(model, rank: int, experts: bool):
 
 def evaluate(pm, tok, variant, codes, rows, orders, bs):
     pm.eval()
-    preds = C.predict(pm, tok, rows, codes, variant.score, orders=orders, batch_size=bs)
+    preds = C.predict(pm, tok, rows, codes, variant.score, orders=orders, batch_size=bs,
+                      encode_fn=getattr(variant, "encode", None))
     pm.train()
     return preds
 
@@ -72,8 +73,8 @@ def main(argv=None):
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--head-lr", type=float, default=1e-3)
     ap.add_argument("--batch", type=int, default=16, help="rows per optimiser step")
-    ap.add_argument("--micro", type=int, default=8, help="rows per forward")
-    ap.add_argument("--max-tokens", type=int, default=12000, help="token budget per micro-batch (rows x padded len)")
+    ap.add_argument("--micro", type=int, default=16, help="rows per forward")
+    ap.add_argument("--max-tokens", type=int, default=16000, help="token budget per micro-batch (rows x padded len)")
     ap.add_argument("--dev-n", type=int, default=1000)
     ap.add_argument("--eval-every", type=int, default=0, help="steps; 0 = only at end")
     ap.add_argument("--loop-passes", type=int, default=None)
@@ -132,7 +133,7 @@ def main(argv=None):
         t0 = time.time()
         for step in range(n_steps):
             idx = order[step * a.batch:(step + 1) * a.batch]
-            encs = [C.encode(tok, rows[i], codes, "shuffle", rng) for i in idx]
+            encs = [getattr(variant, "encode", C.encode)(tok, rows[i], codes, "shuffle", rng) for i in idx]
             encs.sort(key=lambda e: len(e["ids"]))
             # micro-batches under a token budget
             mbs, cur = [], []

@@ -15,3 +15,4 @@ runs/
 .env
 # workflow worktrees
 .claude/worktrees/
+data/open/train.jsonl

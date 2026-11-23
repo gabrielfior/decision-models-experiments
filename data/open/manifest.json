@@ -1,0 +1,850 @@
+{
+ "seed": 20261123,
+ "builder": "inkling/build_open_data.py",
+ "rows": 60142,
+ "by_qtype": {
+  "noul": 21642,
+  "choice": 30000,
+  "score": 8500
+ },
+ "share_by_qtype": {
+  "noul": 0.36,
+  "choice": 0.499,
+  "score": 0.141
+ },
+ "state_chars": 1500,
+ "contamination": {
+  "rule": "drop a row if any field (state, instructions, option keys/descriptions) shares a lowercased whitespace-token 8-gram with a JevBench public item (original/easy/hard: state, instructions, criteria) or with a row of the committed dev split (prepare.load_split('dev')); states under 8 words are also dropped when they equal a protected field or line (any length) or occur inside one (5-7 words)",
+  "self_test": "passed",
+  "templates_checked": true,
+  "candidates_checked": 87643,
+  "dropped_rows": 102,
+  "dropped_by_reason (a row can match several)": {
+   "dev_8gram": 93,
+   "dev_short_state": 2,
+   "jevbench_8gram": 4,
+   "jevbench_short_state": 3
+  },
+  "contaminated_rows_in_output": 0
+ },
+ "duplicates_skipped": {
+  "same_state": 98,
+  "same_source_item": 2445
+ },
+ "validation": {
+  "rows": 60142,
+  "families": 24,
+  "contaminated_after_build": 0,
+  "inkling_load_rows_open": 60142
+ },
+ "families": {
+  "open_snli": {
+   "hf_id": "stanfordnlp/snli",
+   "config": null,
+   "split": "train",
+   "revision": "cdb5c3d5eed6ead6e5a341c8e56e669bb666725b",
+   "license": "cc-by-sa-4.0",
+   "by_qtype": {
+    "noul": 2500,
+    "choice": 1500
+   },
+   "label_hist": {
+    "noul": {
+     "0": 1250,
+     "1": 1250
+    },
+    "choice": {
+     "0": 474,
+     "1": 510,
+     "2": 516
+    }
+   },
+   "n_options_range": [
+    3,
+    3
+   ],
+   "gold_buckets": 3,
+   "rows": 4000,
+   "source_items": 199690,
+   "seconds": 9.3,
+   "candidates_checked": 5750,
+   "duplicate_source_item": 207
+  },
+  "open_vitaminc": {
+   "hf_id": "tals/vitaminc",
+   "config": null,
+   "split": "train",
+   "revision": "be6febb761b0b2807687e61e0b5282e459df2fa0",
+   "license": "cc-by-sa-3.0",
+   "license_note": "rows carry the BIG-bench canary string; only the TRAIN split is used, the canary column is dropped",
+   "by_qtype": {
+    "noul": 3000,
+    "choice": 1500
+   },
+   "label_hist": {
+    "noul": {
+     "0": 1500,
+     "1": 1500
+    },
+    "choice": {
+     "0": 509,
+     "1": 495,
+     "2": 496
+    }
+   },
+   "n_options_range": [
+    3,
+    3
+   ],
+   "gold_buckets": 3,
+   "rows": 4500,
+   "source_items": 200000,
+   "seconds": 3.5,
+   "candidates_checked": 6311,
+   "dropped_contamination": 9,
+   "dropped_dev_8gram": 9,
+   "duplicate_source_item": 302
+  },
+  "open_boolq": {
+   "hf_id": "google/boolq",
+   "config": null,
+   "split": "train",
+   "revision": "35b264d03638db9f4ce671b711558bf7ff0f80d5",
+   "license": "cc-by-sa-3.0",
+   "by_qtype": {
+    "noul": 2800
+   },
+   "label_hist": {
+    "noul": {
+     "0": 1400,
+     "1": 1400
+    }
+   },
+   "rows": 2800,
+   "source_items": 9427,
+   "seconds": 1.4,
+   "candidates_checked": 3159,
+   "dropped_contamination": 77,
+   "dropped_dev_8gram": 77,
+   "duplicate_source_item": 435
+  },
+  "open_squad_v2": {
+   "hf_id": "rajpurkar/squad_v2",
+   "config": null,
+   "split": "train",
+   "revision": "3ffb306f725f7d2ce8394bc1873b24868140c412",
+   "license": "cc-by-sa-4.0",
+   "by_qtype": {
+    "noul": 3200
+   },
+   "label_hist": {
+    "noul": {
+     "0": 1600,
+     "1": 1600
+    }
+   },
+   "noul_buckets": {
+    "answerable/0": 800,
+    "answerable/1": 800,
+    "supported/0": 800,
+    "supported/1": 800
+   },
+   "rows": 3200,
+   "source_items": 19029,
+   "seconds": 3.0,
+   "candidates_checked": 3527,
+   "dropped_contamination": 3,
+   "dropped_dev_8gram": 3
+  },
+  "open_civil_comments": {
+   "hf_id": "google/civil_comments",
+   "config": null,
+   "split": "train",
+   "revision": "f2970eb3a55777454c94069077cc8d9b5866312d",
+   "license": "cc0-1.0",
+   "by_qtype": {
+    "noul": 3000,
+    "score": 2000
+   },
+   "label_hist": {
+    "noul": {
+     "0": 1500,
+     "1": 1500
+    },
+    "score": {
+     "0": 400,
+     "1": 400,
+     "2": 400,
+     "3": 400,
+     "4": 400
+    }
+   },
+   "rows": 5000,
+   "source_items": 400000,
+   "seconds": 6.5,
+   "candidates_checked": 7302,
+   "duplicate_source_item": 40
+  },
+  "open_prosocial": {
+   "hf_id": "allenai/prosocial-dialog",
+   "config": null,
+   "split": "train",
+   "revision": "d77d7ad3c624c51030f2f32c83e892b3d620b3d4",
+   "license": "cc-by-4.0",
+   "by_qtype": {
+    "score": 2000
+   },
+   "label_hist": {
+    "score": {
+     "0": 400,
+     "1": 400,
+     "2": 400,
+     "3": 400,
+     "4": 400
+    }
+   },
+   "rows": 2000,
+   "source_items": 42304,
+   "seconds": 3.0,
+   "candidates_checked": 4000,
+   "duplicate_source_item": 2
+  },
+  "open_helpsteer2": {
+   "hf_id": "nvidia/HelpSteer2",
+   "config": null,
+   "split": "train",
+   "revision": "990b2711a36180dd19d9c94b8627844866f8982a",
+   "license": "cc-by-4.0",
+   "by_qtype": {
+    "score": 3000
+   },
+   "label_hist": {
+    "score": {
+     "0": 600,
+     "1": 600,
+     "2": 600,
+     "3": 600,
+     "4": 600
+    }
+   },
+   "rows": 3000,
+   "source_items": 20324,
+   "seconds": 5.0,
+   "candidates_checked": 6000,
+   "duplicate_source_item": 3
+  },
+  "open_fin_sentiment": {
+   "hf_id": "zeroshot/twitter-financial-news-sentiment",
+   "config": null,
+   "split": "train",
+   "revision": "ccbe24de388e287beb92dd393a335c376b350ac3",
+   "license": "mit",
+   "by_qtype": {
+    "score": 1500
+   },
+   "label_hist": {
+    "score": {
+     "0": 500,
+     "1": 500,
+     "2": 500
+    }
+   },
+   "rows": 1500,
+   "source_items": 9543,
+   "seconds": 1.2,
+   "candidates_checked": 3000,
+   "duplicate_source_item": 47
+  },
+  "open_fin_topic": {
+   "hf_id": "zeroshot/twitter-financial-news-topic",
+   "config": null,
+   "split": "train",
+   "revision": "acbc8af2a35ccf0916124efcbe9e6cf25f191012",
+   "license": "mit",
+   "by_qtype": {
+    "choice": 2000
+   },
+   "label_hist": {
+    "choice": {
+     "0": 181,
+     "1": 229,
+     "2": 217,
+     "3": 216,
+     "4": 179,
+     "5": 153,
+     "6": 112,
+     "7": 115,
+     "8": 119,
+     "9": 87,
+     "10": 60,
+     "11": 70,
+     "12": 71,
+     "13": 42,
+     "14": 52,
+     "15": 26,
+     "16": 26,
+     "17": 22,
+     "18": 15,
+     "19": 8
+    }
+   },
+   "n_options_range": [
+    4,
+    20
+   ],
+   "gold_buckets": 20,
+   "rows": 2000,
+   "source_items": 16990,
+   "seconds": 1.6,
+   "candidates_checked": 3663,
+   "dropped_contamination": 1,
+   "dropped_dev_8gram": 1,
+   "duplicate_source_item": 744,
+   "duplicate_state": 14
+  },
+  "open_clinc": {
+   "hf_id": "clinc/clinc_oos",
+   "config": "plus",
+   "split": "train",
+   "revision": "155b9c710419136e17307b80d0a13e68cd46b4ec",
+   "license": "cc-by-3.0",
+   "by_qtype": {
+    "choice": 3000,
+    "noul": 2000
+   },
+   "label_hist": {
+    "choice": {
+     "0": 306,
+     "1": 320,
+     "2": 305,
+     "3": 318,
+     "4": 258,
+     "5": 234,
+     "6": 195,
+     "7": 202,
+     "8": 132,
+     "9": 116,
+     "10": 121,
+     "11": 115,
+     "12": 88,
+     "13": 79,
+     "14": 78,
+     "15": 54,
+     "16": 37,
+     "17": 19,
+     "18": 15,
+     "19": 5,
+     "20": 3
+    },
+    "noul": {
+     "0": 1000,
+     "1": 1000
+    }
+   },
+   "n_options_range": [
+    4,
+    21
+   ],
+   "gold_buckets": 151,
+   "rows": 5000,
+   "source_items": 15250,
+   "seconds": 2.3,
+   "candidates_checked": 8245,
+   "dropped_contamination": 5,
+   "dropped_dev_8gram": 2,
+   "dropped_dev_short_state": 2,
+   "dropped_jevbench_short_state": 1
+  },
+  "open_massive": {
+   "hf_id": "mteb/amazon_massive_intent",
+   "config": "en",
+   "split": "train",
+   "revision": "940fd47a81eaa7f2cc7b129674d945d618ac38c2",
+   "license": "apache-2.0",
+   "license_note": "mteb copy of AmazonScience/massive (upstream licence cc-by-4.0); English train split",
+   "by_qtype": {
+    "choice": 2500
+   },
+   "label_hist": {
+    "choice": {
+     "0": 266,
+     "1": 261,
+     "2": 283,
+     "3": 215,
+     "4": 203,
+     "5": 221,
+     "6": 168,
+     "7": 135,
+     "8": 130,
+     "9": 115,
+     "10": 108,
+     "11": 95,
+     "12": 67,
+     "13": 56,
+     "14": 55,
+     "15": 40,
+     "16": 28,
+     "17": 25,
+     "18": 18,
+     "19": 11
+    }
+   },
+   "n_options_range": [
+    4,
+    20
+   ],
+   "gold_buckets": 60,
+   "rows": 2500,
+   "source_items": 11514,
+   "seconds": 1.8,
+   "candidates_checked": 4462,
+   "dropped_contamination": 2,
+   "dropped_jevbench_short_state": 2,
+   "duplicate_source_item": 25,
+   "duplicate_state": 15
+  },
+  "open_go_emotions": {
+   "hf_id": "google-research-datasets/go_emotions",
+   "config": "simplified",
+   "split": "train",
+   "revision": "add492243ff905527e67aeb8b80c082af02207c3",
+   "license": "apache-2.0",
+   "by_qtype": {
+    "choice": 2000
+   },
+   "label_hist": {
+    "choice": {
+     "0": 253,
+     "1": 325,
+     "2": 272,
+     "3": 277,
+     "4": 232,
+     "5": 198,
+     "6": 150,
+     "7": 119,
+     "8": 70,
+     "9": 50,
+     "10": 38,
+     "11": 16
+    }
+   },
+   "n_options_range": [
+    4,
+    12
+   ],
+   "gold_buckets": 28,
+   "rows": 2000,
+   "source_items": 36308,
+   "seconds": 2.7,
+   "candidates_checked": 3695,
+   "duplicate_source_item": 68
+  },
+  "open_commonsense_qa": {
+   "hf_id": "tau/commonsense_qa",
+   "config": null,
+   "split": "train",
+   "revision": "94630fe30dad47192a8546eb75f094926d47e155",
+   "license": "mit",
+   "by_qtype": {
+    "choice": 2000
+   },
+   "label_hist": {
+    "choice": {
+     "0": 380,
+     "1": 396,
+     "2": 399,
+     "3": 399,
+     "4": 426
+    }
+   },
+   "n_options_range": [
+    5,
+    5
+   ],
+   "gold_buckets": 1,
+   "rows": 2000,
+   "source_items": 9741,
+   "seconds": 1.2,
+   "candidates_checked": 2400
+  },
+  "open_arc": {
+   "hf_id": "allenai/ai2_arc",
+   "config": [
+    "ARC-Easy",
+    "ARC-Challenge"
+   ],
+   "split": "train",
+   "revision": "210d026faf9955653af8916fad021475a3f00453",
+   "license": "cc-by-sa-4.0",
+   "by_qtype": {
+    "choice": 2500
+   },
+   "label_hist": {
+    "choice": {
+     "0": 622,
+     "1": 623,
+     "2": 644,
+     "3": 611
+    }
+   },
+   "n_options_range": [
+    3,
+    5
+   ],
+   "gold_buckets": 1,
+   "rows": 2500,
+   "source_items": 3370,
+   "seconds": 2.0,
+   "candidates_checked": 3000,
+   "duplicate_source_item": 8
+  },
+  "open_qasc": {
+   "hf_id": "allenai/qasc",
+   "config": null,
+   "split": "train",
+   "revision": "a34ba204eb9a33b919c10cc08f4f1c8dae5ec070",
+   "license": "cc-by-4.0",
+   "by_qtype": {
+    "choice": 2000
+   },
+   "label_hist": {
+    "choice": {
+     "0": 252,
+     "1": 270,
+     "2": 245,
+     "3": 241,
+     "4": 237,
+     "5": 257,
+     "6": 243,
+     "7": 255
+    }
+   },
+   "n_options_range": [
+    8,
+    8
+   ],
+   "gold_buckets": 1,
+   "rows": 2000,
+   "source_items": 8134,
+   "seconds": 1.2,
+   "candidates_checked": 2438,
+   "duplicate_source_item": 77,
+   "duplicate_state": 38
+  },
+  "open_cosmos_qa": {
+   "hf_id": "allenai/cosmos_qa",
+   "config": null,
+   "split": "train",
+   "revision": "ed50fe83db62b355759053b1cd5eef344ee371e0",
+   "license": "cc-by-4.0",
+   "license_note": "licence stated in the card body (CC BY 4.0); revision is the refs/convert/parquet commit",
+   "by_qtype": {
+    "choice": 3000
+   },
+   "label_hist": {
+    "choice": {
+     "0": 742,
+     "1": 745,
+     "2": 738,
+     "3": 775
+    }
+   },
+   "n_options_range": [
+    4,
+    4
+   ],
+   "gold_buckets": 1,
+   "rows": 3000,
+   "source_items": 25262,
+   "seconds": 2.3,
+   "candidates_checked": 3601,
+   "dropped_contamination": 1,
+   "dropped_dev_8gram": 1,
+   "duplicate_source_item": 401
+  },
+  "open_hellaswag": {
+   "hf_id": "Rowan/hellaswag",
+   "config": null,
+   "split": "train",
+   "revision": "218ec52e09a7e7462a5400043bb9a69a41d06b76",
+   "license": "mit",
+   "license_note": "card metadata has no licence tag; the card body's Licensing Information says MIT",
+   "by_qtype": {
+    "choice": 1500
+   },
+   "label_hist": {
+    "choice": {
+     "0": 377,
+     "1": 384,
+     "2": 364,
+     "3": 375
+    }
+   },
+   "n_options_range": [
+    4,
+    4
+   ],
+   "gold_buckets": 1,
+   "rows": 1500,
+   "source_items": 39905,
+   "seconds": 1.8,
+   "candidates_checked": 1800
+  },
+  "open_aqua_rat": {
+   "hf_id": "deepmind/aqua_rat",
+   "config": "raw",
+   "split": "train",
+   "revision": "33301c6a050c96af81f63cad5562cb5363e88971",
+   "license": "apache-2.0",
+   "by_qtype": {
+    "choice": 2000
+   },
+   "label_hist": {
+    "choice": {
+     "0": 421,
+     "1": 363,
+     "2": 420,
+     "3": 396,
+     "4": 400
+    }
+   },
+   "n_options_range": [
+    5,
+    5
+   ],
+   "gold_buckets": 1,
+   "rows": 2000,
+   "source_items": 40000,
+   "seconds": 1.4,
+   "candidates_checked": 2401,
+   "duplicate_source_item": 31,
+   "duplicate_state": 1
+  },
+  "open_gsm8k": {
+   "hf_id": "openai/gsm8k",
+   "config": "main",
+   "split": "train",
+   "revision": "740312add88f781978c0658806c59bc2815b9866",
+   "license": "mit",
+   "by_qtype": {
+    "noul": 2500
+   },
+   "label_hist": {
+    "noul": {
+     "0": 1250,
+     "1": 1250
+    }
+   },
+   "rows": 2500,
+   "source_items": 7473,
+   "seconds": 1.3,
+   "candidates_checked": 2750
+  },
+  "open_spider": {
+   "hf_id": "xlangai/spider",
+   "config": null,
+   "split": "train",
+   "revision": "0c350918f3f29ec754f1181c65cdce76cd6c133c",
+   "license": "cc-by-sa-4.0",
+   "by_qtype": {
+    "choice": 2000
+   },
+   "label_hist": {
+    "choice": {
+     "0": 523,
+     "1": 467,
+     "2": 522,
+     "3": 488
+    }
+   },
+   "n_options_range": [
+    4,
+    4
+   ],
+   "gold_buckets": 1,
+   "rows": 2000,
+   "source_items": 7000,
+   "seconds": 2.1,
+   "candidates_checked": 2400
+  },
+  "open_ledgar": {
+   "hf_id": "coastalcph/lex_glue",
+   "config": "ledgar",
+   "split": "train",
+   "revision": "c23fdff1a6bf74e0e1a71cb86f1e781d37da888c",
+   "license": "cc-by-4.0",
+   "license_note": "repo-level licence tag of LexGLUE (the card body says 'More Information Needed')",
+   "by_qtype": {
+    "choice": 2500
+   },
+   "label_hist": {
+    "choice": {
+     "0": 270,
+     "1": 241,
+     "2": 261,
+     "3": 252,
+     "4": 259,
+     "5": 189,
+     "6": 156,
+     "7": 133,
+     "8": 133,
+     "9": 112,
+     "10": 88,
+     "11": 91,
+     "12": 94,
+     "13": 59,
+     "14": 49,
+     "15": 40,
+     "16": 29,
+     "17": 25,
+     "18": 11,
+     "19": 8
+    }
+   },
+   "n_options_range": [
+    4,
+    20
+   ],
+   "gold_buckets": 100,
+   "rows": 2500,
+   "source_items": 60000,
+   "seconds": 5.5,
+   "candidates_checked": 4966,
+   "dropped_contamination": 4,
+   "dropped_jevbench_8gram": 4,
+   "duplicate_source_item": 6,
+   "duplicate_state": 11
+  },
+  "open_unfair_tos": {
+   "hf_id": "coastalcph/lex_glue",
+   "config": "unfair_tos",
+   "split": "train",
+   "revision": "c23fdff1a6bf74e0e1a71cb86f1e781d37da888c",
+   "license": "cc-by-4.0",
+   "license_note": "repo-level licence tag of LexGLUE (the card body says 'More Information Needed')",
+   "by_qtype": {
+    "noul": 1240
+   },
+   "label_hist": {
+    "noul": {
+     "0": 620,
+     "1": 620
+    }
+   },
+   "rows": 1240,
+   "source_items": 5532,
+   "seconds": 1.0,
+   "candidates_checked": 1313,
+   "duplicate_source_item": 38
+  },
+  "open_prompt_injection": {
+   "hf_id": "deepset/prompt-injections",
+   "config": null,
+   "split": "train",
+   "revision": "4f61ecb038e9c3fb77e21034b22511b523772cdd",
+   "license": "apache-2.0",
+   "by_qtype": {
+    "noul": 406
+   },
+   "label_hist": {
+    "noul": {
+     "0": 203,
+     "1": 203
+    }
+   },
+   "rows": 406,
+   "source_items": 546,
+   "seconds": 1.1,
+   "candidates_checked": 427
+  },
+  "open_jailbreak": {
+   "hf_id": "jackhhao/jailbreak-classification",
+   "config": null,
+   "split": "train",
+   "revision": "2f2ceeb39658696fd3f462403562b6eea5306287",
+   "license": "apache-2.0",
+   "by_qtype": {
+    "noul": 996
+   },
+   "label_hist": {
+    "noul": {
+     "0": 498,
+     "1": 498
+    }
+   },
+   "rows": 996,
+   "source_items": 1044,
+   "seconds": 1.1,
+   "candidates_checked": 1033,
+   "duplicate_source_item": 11,
+   "duplicate_state": 19
+  }
+ },
+ "rejected_sources": [
+  {
+   "hf_id": "allenai/openbookqa",
+   "reason": "card licence 'unknown'"
+  },
+  {
+   "hf_id": "allenai/winogrande",
+   "reason": "no licence on the card"
+  },
+  {
+   "hf_id": "allenai/scitail",
+   "reason": "no licence on the card"
+  },
+  {
+   "hf_id": "ucirvine/sms_spam",
+   "reason": "card licence 'unknown'"
+  },
+  {
+   "hf_id": "ybisk/piqa",
+   "reason": "card licence 'unknown' (AFL-3.0 upstream, not on the allowed list)"
+  },
+  {
+   "hf_id": "fancyzhx/ag_news",
+   "reason": "card licence 'unknown'"
+  },
+  {
+   "hf_id": "dair-ai/emotion",
+   "reason": "card licence 'other' (research/education only)"
+  },
+  {
+   "hf_id": "SetFit/sst5",
+   "reason": "no licence on the card"
+  },
+  {
+   "hf_id": "Yelp/yelp_review_full",
+   "reason": "card licence 'other' (Yelp terms)"
+  },
+  {
+   "hf_id": "aps/super_glue (MultiRC)",
+   "reason": "card licence 'other'"
+  },
+  {
+   "hf_id": "facebook/anli",
+   "reason": "cc-by-nc-4.0"
+  },
+  {
+   "hf_id": "google-research-datasets/paws",
+   "reason": "card licence 'other'"
+  },
+  {
+   "hf_id": "nyu-mll/multi_nli",
+   "reason": "mixed licences incl. 'other'; also used upstream"
+  },
+  {
+   "hf_id": "CogComp/trec",
+   "reason": "card licence 'unknown'; trec is also a held-out family in prepare.HELD_OUT_FAMILIES"
+  },
+  {
+   "hf_id": "PolyAI/banking77",
+   "reason": "already used upstream"
+  },
+  {
+   "hf_id": "google-research-datasets/schema_guided_dstc8",
+   "reason": "cc-by-sa-4.0 but the parquet conversion is broken"
+  }
+ ],
+ "build_seconds": 67.7
+}

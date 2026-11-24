@@ -61,24 +61,24 @@ core lines (priority ≤ 2) may use up to 1.5x that.
 | split / family | rows with a block | mean tokens | p90 | max |
 |---|---|---|---|---|
 | harddev temporal_numeric | 300/300 | 221 | 314 | 399 |
-| harddev long_policy | 375/375 | 242 | 262 | 399 |
+| harddev long_policy | 375/375 | 241 | 262 | 399 |
 | harddev multi_hop | 217/225 | 196 | 268 | 293 |
 | harddev tradeoff / adversarial / ambiguous | 138/180, 85/105, 86/120 | 109–124 | | |
-| harddev probability / judge | 53/120, 24/75 | 165, 71 | | |
-| synth (30k) | 100% long_policy, 100% temporal, 98% multi_hop, 36–79% others | similar to harddev | | |
+| harddev probability / judge | 53/120, 17/75 | 165, 79 | | |
+| synth (30k) | 100% long_policy, 100% temporal, 98% multi_hop, 23–79% others | similar to harddev | | |
 | dev (2,000) | compositional 56/220, boolq 11/143, dbpedia 8/111, sentiment/topic 0 | 71–98 | | |
 | open (60k), a noise check | ~0.7% (boolq 6.9%, squad 2.2%, vitaminc 1.4%) | 63–99 | | |
 
 harddev temporal_numeric, by section (rows): Dates 204, Times 88, Spans 53, Conversions 53, Shifts and week totals 36,
 Anniversaries 35, Totals 9. Parser exceptions over harddev, synth, dev and open (~94k rows): 0. `compute_hints` also catches any
-exception and returns "". Average prompt growth on a harddev+synth+dev mix: +138 tokens per row, and 72% of rows get a block.
+exception and returns "". Average prompt growth on a harddev+synth+dev mix (final code): +137 tokens per row, and 71% of rows get a block.
 
 ## Audit
 I read about 30 rows in full against their hints: 25 harddev temporal_numeric (SLA clocks, rosters, timesheets, returns,
 contract notice, complaints deadline, card limits, tiered bill, late fee, tolerance lot, freight, age eligibility, tenure,
 permits), 4 long_policy/multi_hop and 4 dev/open. I hand-checked every computed value I spot-tested: durations, rest gaps,
 weekly totals, UTC and offset conversions across midnight, ±N-year anniversaries (including 29 Feb), inclusive and exclusive
-spans, unit conversions, list sums, weekdays and business-day indices. I found no wrong value. Bugs the audit caught and I fixed:
+spans, unit conversions, list sums, weekdays and business-day indices. In the first pass I found no wrong value among those; the second pass found one misleading list total (below). Bugs the audit caught and I fixed:
 - `ymd` could return negative days (31 Jan to 1 Mar). It now counts the most whole months, then the days left.
 - A dimension triple `12 x 27 x 22 in` had only its last number converted. Triples are now converted as a whole.
 - Gap lines appeared between rows of unrelated, unordered tables. They now need the table to run in date order.
@@ -101,7 +101,7 @@ Example (harddev temporal_numeric/68, complaint reply deadline): the block shows
 option dates with b17–b23, so the gold answer (15 business days plus 2 holidays → Tue 17 Feb, b22) becomes two additions.
 
 ## Tests
-`tests/test_hints.py` has 25 tests: formats, ambiguous and partial dates, offsets, inclusive and exclusive spans, leap years,
+`tests/test_hints.py` has 26 tests: formats, ambiguous and partial dates, offsets, inclusive and exclusive spans, leap years,
 29 Feb, ISO weeks across a year boundary, overnight shifts, rest gaps, week clipping, named zones, crossing midnight,
 business days, conversions, list sums, label independence, option-order invariance, the budget, and the weekday check on
 harddev. With the real tokenizer: hints off equals a frozen copy of the pre-hints body, the block sits between `</options>`

@@ -34,7 +34,7 @@ image = (
     .add_local_dir("data/open", remote_path="/root/data/open")
     .add_local_dir("data/synth", remote_path="/root/data/synth")
     .add_local_dir("data/harddev", remote_path="/root/data/harddev")
-    .add_local_dir("data/distill", remote_path="/root/data/distill", ignore=["runs", "runs/**"])
+    .add_local_dir("data/distill", remote_path="/root/data/distill", ignore=["runs", "runs/**", "calls.jsonl"])
     .add_local_dir("jevbench/jevbench", remote_path="/root/jevbench/jevbench")
     .add_local_dir("jevbench/datasets/public", remote_path="/root/jevbench/datasets/public")
     .add_local_dir("inkling", remote_path="/root/inkling")

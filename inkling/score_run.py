@@ -46,16 +46,18 @@ def main(argv=None):
     if not va.zero_shot:
         variant.load_state_dict(torch.load(os.path.join(a.run, "head.pt"), map_location="cuda"))
     temps = m["temps"]
-    rep = {}
+    rep, allp = {}, {}
     for split in a.splits.split(","):
         rows = C.load_rows(split)
         preds = evaluate(pm, tok, variant, codes, rows, ("identity",), 8)
         rep[f"{split}_plain"] = C.metrics(preds, temps)
+        allp[split] = [{**p, "logits_by_order": [(pp, z.tolist()) for pp, z in p["logits_by_order"]]} for p in preds]
         rep[f"{split}_by_family"] = family_acc(rows, preds, temps)
         print(split, json.dumps(rep[f"{split}_plain"]), json.dumps(rep[f"{split}_by_family"]), flush=True)
     os.makedirs(a.out, exist_ok=True)
     for p in (os.path.join(a.out, "scores.json"), os.path.join(a.run, "extra_scores.json")):
         json.dump(rep, open(p, "w"), indent=1, default=str)
+    json.dump(allp, open(os.path.join(a.run, "extra_preds.json"), "w"))
     print("SCORES", json.dumps({k: (v.get("acc") if isinstance(v, dict) and "acc" in v else v) for k, v in rep.items()}))
 
 

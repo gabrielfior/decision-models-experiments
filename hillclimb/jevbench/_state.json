@@ -1,15 +1,59 @@
 {
  "current_round": 2,
  "reps": 1,
- "goal": {"target": "correct", "direction": "higher", "hold": ["brier"]},
+ "goal": {
+  "target": "correct",
+  "direction": "higher",
+  "hold": [
+   "brier"
+  ]
+ },
  "approve_each_round": false,
  "stopping": "until plateau: hard-dev/dev improve < noise for 3 consecutive rounds, or Modal compute reaches the $790 launch cap",
  "selection": "rounds are kept on dev (1,000 committed rows) + hard-dev (data/harddev, 1,500 held-out synthetic rows, seed 20261125); JevBench public (231) is the test set, scored every round, never read by the analyzer",
- "best": {"round": 2, "test_score": 0.8701},
+ "best": {
+  "round": 2,
+  "test_score": 0.8701
+ },
  "train_ids": [],
  "test_ids": "all 231 JevBench public items",
- "harness_paths": ["inkling/jev_official.py", "inkling/common.py", "jevbench/jevbench"],
- "metrics": [{"id": "correct", "kind": "binary", "label": "Correct"}, {"id": "brier", "kind": "float", "better": "lower"}],
- "rounds": ["baseline", "p1-c3-nosynth", "p1-a-4pass"],
- "constraints": ["decision-only export (no lm_head)", "no Claude teacher", "no JevBench item text in training data or analyzer prompts", "$800 Modal total"]
+ "harness_paths": [
+  "inkling/jev_official.py",
+  "inkling/common.py",
+  "jevbench/jevbench"
+ ],
+ "metrics": [
+  {
+   "id": "correct",
+   "kind": "binary",
+   "label": "Correct"
+  },
+  {
+   "id": "brier",
+   "kind": "float",
+   "better": "lower"
+  }
+ ],
+ "rounds": [
+  "baseline",
+  "p1-c3-nosynth",
+  "p1-a-4pass"
+ ],
+ "constraints": [
+  "decision-only export (no lm_head)",
+  "no Claude teacher",
+  "no JevBench item text in training data or analyzer prompts",
+  "$800 Modal total"
+ ],
+ "priorities": {
+  "date": "2026-11-24",
+  "user_picks": [
+   "pause tokens (F)",
+   "code-labelled synthetic data",
+   "recipe tuning + final soup",
+   "DeepSeek distillation"
+  ],
+  "leftover": "reserve ~$60 for final 3 seeds + soup + official score; stop when picked ideas plateau",
+  "synth_runs": "keep f-c3-s0 and f-e-s0"
+ }
 }

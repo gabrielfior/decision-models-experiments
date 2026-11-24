@@ -270,6 +270,10 @@ def cmd_finalize(a) -> None:
     write_manifest(a, items, out, stats, fam_stats, call_files)
 
 
+def _unanimous(r: dict) -> bool:
+    return max(r["teacher_probs"]) == round((3 + ALPHA) / (3 + ALPHA * r["n_options"]), 6)
+
+
 def _share(c: Counter) -> dict:
     n = sum(c.values()) or 1
     return {k: round(v / n, 3) for k, v in sorted(c.items())}
@@ -309,7 +313,7 @@ def write_manifest(a, items, out, stats, fam_stats, call_files) -> None:
                 n_calls += 1
                 u = c.get("usage") or {}
                 k = c["role"]
-                fam = fam_of.get(c["item_id"], "?")
+                fam = fam_of.get(c["item_id"]) or (c["item_id"].split("/")[2] if c["item_id"].startswith("eval/") else "?")
                 for key in (k, f"{k}/{fam}"):
                     tok_role[key]["calls"] += 1
                     tok_role[key]["prompt_tokens"] += u.get("prompt_tokens", 0)
@@ -362,6 +366,10 @@ def write_manifest(a, items, out, stats, fam_stats, call_files) -> None:
            "ambiguous_gold_kind": dict(amb),
            "unanimous_share": {s: round(sum(max(r["teacher_probs"]) == round((3 + ALPHA) / (3 + ALPHA * r["n_options"]), 6)
                                             for r in rs) / max(1, len(rs)), 3) for s, rs in out.items()},
+           # rows kept on a 2-of-3 vote (low margin); the harddev check found the teacher's errors are mostly unanimous,
+           # so this flags only part of the risky rows (long_policy especially)
+           "non_unanimous_rows": {s: {"count_by_family": dict(sorted(Counter(r["family"] for r in rs if not _unanimous(r)).items())),
+                                      "ids": [r["id"] for r in rs if not _unanimous(r)]} for s, rs in out.items()},
            "state_tokens": {s: _tok_summary([r["_tokens"] for r in rs]) for s, rs in out.items()},
            "agreement_by_family": agree,
            "drops": dict(sorted(stats.items())),

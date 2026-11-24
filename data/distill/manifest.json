@@ -1,0 +1,736 @@
+{
+ "builder": "inkling/build_distill_data.py (+ inkling/distill_pipeline.py, inkling/distill_modal.py)",
+ "teacher": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+ "engine": "vLLM v0.34.0 (self-hosted on Modal)",
+ "labelling": "DeepSeek teacher authors each item from a code-drawn seed and a family description (no JevBench text); 3 independent thinking-mode solver samples answer without the intended answer; kept iff the solver majority equals the author's answer; label = that option; teacher_probs = solver votes, add-0.25 smoothed. No Claude/Anthropic model wrote or labelled any row.",
+ "runs_used_for_rows": [
+  "fullA",
+  "fullB",
+  "fullC"
+ ],
+ "runs_logged_only": [
+  "pilot1"
+ ],
+ "rows": {
+  "dev": 583,
+  "train": 8382
+ },
+ "by_family": {
+  "dev": {
+   "distill_adversarial": 32,
+   "distill_ambiguous": 28,
+   "distill_judge": 92,
+   "distill_long_policy": 90,
+   "distill_multi_hop": 94,
+   "distill_probability": 43,
+   "distill_temporal_numeric": 154,
+   "distill_tradeoff": 50
+  },
+  "train": {
+   "distill_adversarial": 438,
+   "distill_ambiguous": 406,
+   "distill_judge": 1225,
+   "distill_long_policy": 1614,
+   "distill_multi_hop": 1333,
+   "distill_probability": 575,
+   "distill_temporal_numeric": 2082,
+   "distill_tradeoff": 709
+  }
+ },
+ "by_qtype": {
+  "dev": {
+   "choice": 357,
+   "noul": 169,
+   "score": 57
+  },
+  "train": {
+   "choice": 5162,
+   "noul": 2315,
+   "score": 905
+  }
+ },
+ "by_family_qtype": {
+  "dev": {
+   "distill_adversarial/choice": 23,
+   "distill_adversarial/noul": 8,
+   "distill_adversarial/score": 1,
+   "distill_ambiguous/choice": 28,
+   "distill_judge/noul": 92,
+   "distill_long_policy/choice": 46,
+   "distill_long_policy/noul": 20,
+   "distill_long_policy/score": 24,
+   "distill_multi_hop/choice": 80,
+   "distill_multi_hop/noul": 2,
+   "distill_multi_hop/score": 12,
+   "distill_probability/choice": 36,
+   "distill_probability/noul": 7,
+   "distill_temporal_numeric/choice": 102,
+   "distill_temporal_numeric/noul": 36,
+   "distill_temporal_numeric/score": 16,
+   "distill_tradeoff/choice": 42,
+   "distill_tradeoff/noul": 4,
+   "distill_tradeoff/score": 4
+  },
+  "train": {
+   "distill_adversarial/choice": 266,
+   "distill_adversarial/noul": 110,
+   "distill_adversarial/score": 62,
+   "distill_ambiguous/choice": 406,
+   "distill_judge/noul": 1225,
+   "distill_long_policy/choice": 947,
+   "distill_long_policy/noul": 254,
+   "distill_long_policy/score": 413,
+   "distill_multi_hop/choice": 1056,
+   "distill_multi_hop/noul": 88,
+   "distill_multi_hop/score": 189,
+   "distill_probability/choice": 456,
+   "distill_probability/noul": 119,
+   "distill_temporal_numeric/choice": 1432,
+   "distill_temporal_numeric/noul": 445,
+   "distill_temporal_numeric/score": 205,
+   "distill_tradeoff/choice": 599,
+   "distill_tradeoff/noul": 74,
+   "distill_tradeoff/score": 36
+  }
+ },
+ "share_by_qtype": {
+  "dev": {
+   "choice": 0.612,
+   "noul": 0.29,
+   "score": 0.098
+  },
+  "train": {
+   "choice": 0.616,
+   "noul": 0.276,
+   "score": 0.108
+  }
+ },
+ "label_position": {
+  "dev": {
+   "choice": {
+    "0": 90,
+    "1": 76,
+    "2": 87,
+    "3": 62,
+    "4": 36,
+    "5": 6
+   },
+   "noul": {
+    "0": 95,
+    "1": 74
+   },
+   "score": {
+    "0": 15,
+    "1": 16,
+    "2": 16,
+    "3": 8,
+    "4": 2
+   }
+  },
+  "train": {
+   "choice": {
+    "0": 1206,
+    "1": 1280,
+    "2": 1161,
+    "3": 955,
+    "4": 433,
+    "5": 127
+   },
+   "noul": {
+    "0": 1193,
+    "1": 1122
+   },
+   "score": {
+    "0": 250,
+    "1": 223,
+    "2": 239,
+    "3": 156,
+    "4": 37
+   }
+  }
+ },
+ "noul_gold_by_family": {
+  "distill_adversarial": {
+   "no": 53,
+   "yes": 65
+  },
+  "distill_judge": {
+   "no": 706,
+   "yes": 611
+  },
+  "distill_long_policy": {
+   "yes": 140,
+   "no": 134
+  },
+  "distill_multi_hop": {
+   "yes": 50,
+   "no": 40
+  },
+  "distill_probability": {
+   "no": 56,
+   "yes": 70
+  },
+  "distill_temporal_numeric": {
+   "yes": 220,
+   "no": 261
+  },
+  "distill_tradeoff": {
+   "no": 38,
+   "yes": 40
+  }
+ },
+ "ambiguous_gold_kind": {
+  "concrete_gold": 243,
+  "cannot_decide_gold": 191
+ },
+ "unanimous_share": {
+  "dev": 0.973,
+  "train": 0.985
+ },
+ "non_unanimous_rows": {
+  "dev": {
+   "count_by_family": {
+    "distill_adversarial": 1,
+    "distill_ambiguous": 4,
+    "distill_judge": 2,
+    "distill_long_policy": 3,
+    "distill_multi_hop": 1,
+    "distill_temporal_numeric": 5
+   },
+   "ids": [
+    "distill_dev/temporal_numeric/0",
+    "distill_dev/ambiguous/0",
+    "distill_dev/long_policy/0",
+    "distill_dev/temporal_numeric/47",
+    "distill_dev/ambiguous/10",
+    "distill_dev/adversarial/13",
+    "distill_dev/judge/48",
+    "distill_dev/temporal_numeric/70",
+    "distill_dev/long_policy/39",
+    "distill_dev/ambiguous/17",
+    "distill_dev/judge/59",
+    "distill_dev/multi_hop/54",
+    "distill_dev/ambiguous/21",
+    "distill_dev/temporal_numeric/126",
+    "distill_dev/temporal_numeric/127",
+    "distill_dev/long_policy/75"
+   ]
+  },
+  "train": {
+   "count_by_family": {
+    "distill_adversarial": 5,
+    "distill_ambiguous": 17,
+    "distill_judge": 19,
+    "distill_long_policy": 34,
+    "distill_multi_hop": 5,
+    "distill_probability": 7,
+    "distill_temporal_numeric": 32,
+    "distill_tradeoff": 7
+   },
+   "ids": [
+    "distill/tradeoff/7",
+    "distill/long_policy/54",
+    "distill/temporal_numeric/95",
+    "distill/long_policy/67",
+    "distill/long_policy/75",
+    "distill/temporal_numeric/144",
+    "distill/long_policy/117",
+    "distill/temporal_numeric/185",
+    "distill/multi_hop/139",
+    "distill/long_policy/144",
+    "distill/long_policy/167",
+    "distill/ambiguous/54",
+    "distill/temporal_numeric/260",
+    "distill/multi_hop/216",
+    "distill/temporal_numeric/347",
+    "distill/temporal_numeric/356",
+    "distill/judge/215",
+    "distill/long_policy/288",
+    "distill/judge/237",
+    "distill/temporal_numeric/430",
+    "distill/long_policy/397",
+    "distill/long_policy/415",
+    "distill/tradeoff/180",
+    "distill/long_policy/425",
+    "distill/temporal_numeric/565",
+    "distill/judge/332",
+    "distill/ambiguous/125",
+    "distill/judge/359",
+    "distill/long_policy/489",
+    "distill/adversarial/130",
+    "distill/long_policy/540",
+    "distill/long_policy/544",
+    "distill/judge/401",
+    "distill/ambiguous/149",
+    "distill/multi_hop/476",
+    "distill/temporal_numeric/771",
+    "distill/long_policy/626",
+    "distill/long_policy/632",
+    "distill/judge/457",
+    "distill/long_policy/639",
+    "distill/temporal_numeric/826",
+    "distill/adversarial/170",
+    "distill/judge/499",
+    "distill/long_policy/692",
+    "distill/adversarial/190",
+    "distill/tradeoff/301",
+    "distill/judge/542",
+    "distill/tradeoff/315",
+    "distill/temporal_numeric/926",
+    "distill/long_policy/744",
+    "distill/temporal_numeric/970",
+    "distill/ambiguous/203",
+    "distill/temporal_numeric/989",
+    "distill/probability/295",
+    "distill/judge/622",
+    "distill/temporal_numeric/1093",
+    "distill/long_policy/877",
+    "distill/long_policy/882",
+    "distill/tradeoff/394",
+    "distill/temporal_numeric/1123",
+    "distill/temporal_numeric/1131",
+    "distill/long_policy/911",
+    "distill/temporal_numeric/1167",
+    "distill/temporal_numeric/1176",
+    "distill/long_policy/936",
+    "distill/ambiguous/244",
+    "distill/judge/751",
+    "distill/long_policy/1015",
+    "distill/judge/772",
+    "distill/temporal_numeric/1291",
+    "distill/ambiguous/262",
+    "distill/ambiguous/263",
+    "distill/temporal_numeric/1305",
+    "distill/temporal_numeric/1306",
+    "distill/temporal_numeric/1309",
+    "distill/long_policy/1044",
+    "distill/multi_hop/877",
+    "distill/long_policy/1053",
+    "distill/judge/822",
+    "distill/ambiguous/274",
+    "distill/ambiguous/276",
+    "distill/ambiguous/279",
+    "distill/temporal_numeric/1381",
+    "distill/probability/404",
+    "distill/ambiguous/284",
+    "distill/temporal_numeric/1398",
+    "distill/ambiguous/285",
+    "distill/judge/863",
+    "distill/ambiguous/290",
+    "distill/long_policy/1111",
+    "distill/probability/420",
+    "distill/temporal_numeric/1503",
+    "distill/ambiguous/298",
+    "distill/long_policy/1170",
+    "distill/probability/453",
+    "distill/probability/455",
+    "distill/long_policy/1252",
+    "distill/judge/993",
+    "distill/long_policy/1258",
+    "distill/multi_hop/1066",
+    "distill/judge/1003",
+    "distill/long_policy/1302",
+    "distill/long_policy/1305",
+    "distill/judge/1020",
+    "distill/long_policy/1356",
+    "distill/tradeoff/635",
+    "distill/judge/1094",
+    "distill/long_policy/1418",
+    "distill/ambiguous/367",
+    "distill/judge/1119",
+    "distill/probability/523",
+    "distill/ambiguous/382",
+    "distill/adversarial/412",
+    "distill/temporal_numeric/1961",
+    "distill/probability/541",
+    "distill/temporal_numeric/1980",
+    "distill/long_policy/1543",
+    "distill/temporal_numeric/2036",
+    "distill/temporal_numeric/2039",
+    "distill/adversarial/431",
+    "distill/judge/1197",
+    "distill/temporal_numeric/2050",
+    "distill/tradeoff/696",
+    "distill/temporal_numeric/2069",
+    "distill/ambiguous/400",
+    "distill/temporal_numeric/2073"
+   ]
+  }
+ },
+ "state_tokens": {
+  "dev": {
+   "n": 583,
+   "min": 159,
+   "p10": 419,
+   "median": 1056,
+   "p90": 3172,
+   "max": 5331,
+   "mean": 1431.6
+  },
+  "train": {
+   "n": 8382,
+   "min": 138,
+   "p10": 458,
+   "median": 1118,
+   "p90": 3450,
+   "max": 5755,
+   "mean": 1551.6
+  }
+ },
+ "agreement_by_family": {
+  "adversarial": {
+   "jobs": 482,
+   "author_valid": 481,
+   "kept_by_vote": 474,
+   "keep_rate_of_valid_items": 0.985,
+   "solver_vote_agreement": 0.986,
+   "unanimous_share_of_kept": 0.987,
+   "author_invalid": 1,
+   "drops": {
+    "dropped_contamination": 4
+   }
+  },
+  "ambiguous": {
+   "jobs": 482,
+   "author_valid": 481,
+   "kept_by_vote": 441,
+   "keep_rate_of_valid_items": 0.917,
+   "solver_vote_agreement": 0.928,
+   "unanimous_share_of_kept": 0.952,
+   "author_invalid": 1,
+   "drops": {
+    "dropped_contamination": 7
+   }
+  },
+  "judge": {
+   "jobs": 1448,
+   "author_valid": 1448,
+   "kept_by_vote": 1385,
+   "keep_rate_of_valid_items": 0.956,
+   "solver_vote_agreement": 0.965,
+   "unanimous_share_of_kept": 0.983,
+   "author_invalid": 0,
+   "drops": {
+    "dropped_contamination": 68
+   }
+  },
+  "long_policy": {
+   "jobs": 2390,
+   "author_valid": 2348,
+   "kept_by_vote": 2265,
+   "keep_rate_of_valid_items": 0.965,
+   "solver_vote_agreement": 0.97,
+   "unanimous_share_of_kept": 0.981,
+   "author_invalid": 42,
+   "drops": {
+    "dropped_state_tokens": 24,
+    "dropped_option_tokens": 1,
+    "dropped_contamination": 536
+   }
+  },
+  "multi_hop": {
+   "jobs": 1447,
+   "author_valid": 1447,
+   "kept_by_vote": 1435,
+   "keep_rate_of_valid_items": 0.992,
+   "solver_vote_agreement": 0.993,
+   "unanimous_share_of_kept": 0.996,
+   "author_invalid": 0,
+   "drops": {
+    "dropped_option_tokens": 1,
+    "dropped_contamination": 7
+   }
+  },
+  "probability": {
+   "jobs": 676,
+   "author_valid": 628,
+   "kept_by_vote": 624,
+   "keep_rate_of_valid_items": 0.994,
+   "solver_vote_agreement": 0.992,
+   "unanimous_share_of_kept": 0.989,
+   "author_invalid": 48,
+   "drops": {
+    "dropped_contamination": 6
+   }
+  },
+  "temporal_numeric": {
+   "jobs": 2413,
+   "author_valid": 2382,
+   "kept_by_vote": 2332,
+   "keep_rate_of_valid_items": 0.979,
+   "solver_vote_agreement": 0.98,
+   "unanimous_share_of_kept": 0.983,
+   "author_invalid": 31,
+   "drops": {
+    "dropped_contamination": 96
+   }
+  },
+  "tradeoff": {
+   "jobs": 772,
+   "author_valid": 772,
+   "kept_by_vote": 766,
+   "keep_rate_of_valid_items": 0.992,
+   "solver_vote_agreement": 0.992,
+   "unanimous_share_of_kept": 0.991,
+   "author_invalid": 0,
+   "drops": {
+    "dropped_option_tokens": 1,
+    "dropped_contamination": 6
+   }
+  }
+ },
+ "drops": {
+  "dropped_contamination": 730,
+  "dropped_jevbench_8gram": 515,
+  "dropped_jevbench_8gram_normalised_only": 215,
+  "dropped_option_tokens": 3,
+  "dropped_state_tokens": 24
+ },
+ "author_invalid_reasons": {
+  "choice_keys": 18,
+  "no_json": 670,
+  "too_short": 82,
+  "empty_state": 3,
+  "empty_instructions": 3,
+  "judge_state_shape": 1
+ },
+ "tokens": {
+  "author": {
+   "calls": 10820,
+   "prompt_tokens": 9236676,
+   "completion_tokens": 118878784,
+   "reasoning_tokens": 97743586,
+   "finish_stop": 10148,
+   "finish_length": 672
+  },
+  "author/adversarial": {
+   "calls": 499,
+   "prompt_tokens": 420837,
+   "completion_tokens": 4807872,
+   "reasoning_tokens": 3979468
+  },
+  "author/ambiguous": {
+   "calls": 491,
+   "prompt_tokens": 398818,
+   "completion_tokens": 3925995,
+   "reasoning_tokens": 3320928
+  },
+  "author/judge": {
+   "calls": 1470,
+   "prompt_tokens": 1357479,
+   "completion_tokens": 7788226,
+   "reasoning_tokens": 6573999
+  },
+  "author/long_policy": {
+   "calls": 2685,
+   "prompt_tokens": 2323720,
+   "completion_tokens": 47351215,
+   "reasoning_tokens": 37271834
+  },
+  "author/multi_hop": {
+   "calls": 1457,
+   "prompt_tokens": 1191767,
+   "completion_tokens": 13635104,
+   "reasoning_tokens": 10836414
+  },
+  "author/probability": {
+   "calls": 821,
+   "prompt_tokens": 705241,
+   "completion_tokens": 9931899,
+   "reasoning_tokens": 8789571
+  },
+  "author/temporal_numeric": {
+   "calls": 2616,
+   "prompt_tokens": 2207354,
+   "completion_tokens": 25401490,
+   "reasoning_tokens": 22098662
+  },
+  "author/tradeoff": {
+   "calls": 781,
+   "prompt_tokens": 631460,
+   "completion_tokens": 6036983,
+   "reasoning_tokens": 4872710
+  },
+  "eval_solver": {
+   "calls": 930,
+   "prompt_tokens": 1038447,
+   "completion_tokens": 660698,
+   "reasoning_tokens": 612955,
+   "finish_stop": 930
+  },
+  "eval_solver/adversarial": {
+   "calls": 90,
+   "prompt_tokens": 42180,
+   "completion_tokens": 42443,
+   "reasoning_tokens": 39923
+  },
+  "eval_solver/ambiguous": {
+   "calls": 90,
+   "prompt_tokens": 51225,
+   "completion_tokens": 49442,
+   "reasoning_tokens": 45287
+  },
+  "eval_solver/judge": {
+   "calls": 90,
+   "prompt_tokens": 29826,
+   "completion_tokens": 48116,
+   "reasoning_tokens": 46840
+  },
+  "eval_solver/long_policy": {
+   "calls": 180,
+   "prompt_tokens": 538416,
+   "completion_tokens": 198198,
+   "reasoning_tokens": 186115
+  },
+  "eval_solver/multi_hop": {
+   "calls": 120,
+   "prompt_tokens": 136704,
+   "completion_tokens": 44762,
+   "reasoning_tokens": 38738
+  },
+  "eval_solver/probability": {
+   "calls": 90,
+   "prompt_tokens": 70908,
+   "completion_tokens": 61022,
+   "reasoning_tokens": 53028
+  },
+  "eval_solver/temporal_numeric": {
+   "calls": 180,
+   "prompt_tokens": 108318,
+   "completion_tokens": 185831,
+   "reasoning_tokens": 176269
+  },
+  "eval_solver/tradeoff": {
+   "calls": 90,
+   "prompt_tokens": 60870,
+   "completion_tokens": 30884,
+   "reasoning_tokens": 26755
+  },
+  "solver": {
+   "calls": 29899,
+   "prompt_tokens": 54455023,
+   "completion_tokens": 36331529,
+   "reasoning_tokens": 33870723,
+   "finish_stop": 29781,
+   "finish_length": 118
+  },
+  "solver/adversarial": {
+   "calls": 1443,
+   "prompt_tokens": 2170676,
+   "completion_tokens": 1234355,
+   "reasoning_tokens": 1106101
+  },
+  "solver/ambiguous": {
+   "calls": 1415,
+   "prompt_tokens": 1541539,
+   "completion_tokens": 1766557,
+   "reasoning_tokens": 1645966
+  },
+  "solver/judge": {
+   "calls": 4318,
+   "prompt_tokens": 3144299,
+   "completion_tokens": 3662936,
+   "reasoning_tokens": 3605675
+  },
+  "solver/long_policy": {
+   "calls": 7011,
+   "prompt_tokens": 25566660,
+   "completion_tokens": 13800676,
+   "reasoning_tokens": 12989213
+  },
+  "solver/multi_hop": {
+   "calls": 4353,
+   "prompt_tokens": 7635067,
+   "completion_tokens": 2857215,
+   "reasoning_tokens": 2478231
+  },
+  "solver/probability": {
+   "calls": 1892,
+   "prompt_tokens": 2825399,
+   "completion_tokens": 1790879,
+   "reasoning_tokens": 1649129
+  },
+  "solver/temporal_numeric": {
+   "calls": 7144,
+   "prompt_tokens": 8452499,
+   "completion_tokens": 9832497,
+   "reasoning_tokens": 9189125
+  },
+  "solver/tradeoff": {
+   "calls": 2323,
+   "prompt_tokens": 3118884,
+   "completion_tokens": 1386414,
+   "reasoning_tokens": 1207283
+  }
+ },
+ "jobs": 10110,
+ "calls": 41649,
+ "run_results": [
+  {
+   "run": "fullA",
+   "jobs_done": 4950,
+   "kept": 4772,
+   "calls": 19843,
+   "prompt_tokens": 30263881,
+   "completion_tokens": 74253155,
+   "errors": 0,
+   "elapsed_s": 8828.529075145721,
+   "unfinished": 0,
+   "ready": true,
+   "startup_s": 660.5293953418732,
+   "wall_s": 9489.673776626587,
+   "est_gpu_cost": 37.43149100968572
+  },
+  {
+   "run": "fullB",
+   "jobs_done": 4700,
+   "kept": 4512,
+   "calls": 18810,
+   "prompt_tokens": 27747298,
+   "completion_tokens": 68760047,
+   "errors": 0,
+   "elapsed_s": 8210.961657762527,
+   "unfinished": 0,
+   "ready": true,
+   "startup_s": 550.5639157295227,
+   "wall_s": 8762.173779010773,
+   "est_gpu_cost": 34.56190768575668
+  },
+  {
+   "run": "fullC",
+   "jobs_done": 770,
+   "kept": 438,
+   "calls": 2789,
+   "prompt_tokens": 6416226,
+   "completion_tokens": 12194777,
+   "errors": 0,
+   "elapsed_s": 1730.8367908000946,
+   "unfinished": 0,
+   "ready": true,
+   "startup_s": 761.1423351764679,
+   "wall_s": 2492.56094288826,
+   "est_gpu_cost": 9.83176816549566
+  },
+  {
+   "run": "pilot1",
+   "jobs_done": 52,
+   "kept": 49,
+   "calls": 207,
+   "prompt_tokens": 302741,
+   "completion_tokens": 663032,
+   "errors": 0,
+   "elapsed_s": 337.1173982620239,
+   "unfinished": 0,
+   "ready": true,
+   "startup_s": 590.1379127502441,
+   "wall_s": 930.7967784404755,
+   "est_gpu_cost": 3.671476183507177
+  }
+ ],
+ "cost_usd": null,
+ "limits": {
+  "state_tokens": 5800,
+  "instruction_tokens": 512,
+  "option_tokens": 48
+ }
+}

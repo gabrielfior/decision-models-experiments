@@ -127,3 +127,5 @@ Run with `HF_HUB_OFFLINE=1 uv run --group gpu --group dev pytest tests/test_hint
 - Cost: about +140 prompt tokens per row on average, mostly on the long synth families, which are already 1–4k tokens.
 - JevBench coverage is unknown because I did not look. The block is generic, so JevBench items with dates, times or amounts
   will get one.
+
+- Main session change (after hand-back): block moved between the instructions and <options> (build_body), so E's per-option pointer positions can attend to it; tests updated (option positions now shift uniformly by the block length).

@@ -119,19 +119,20 @@ def hints_block(tok, row: dict) -> str:
 
 def build_body(tok, row: dict, codes: list[str], perm: list[int], hints: bool = False) -> tuple[str, list[tuple[int, int]]]:
     """The question body (everything after </state>) and each option line's char span in it. The hints block, when
-    on, sits after </options> and before the answer line, so option spans and option-line tokens do not move."""
+    on, sits between the instructions and <options>, so every option token (where E's pointer head reads) can attend
+    to it; the spans are computed after it, so they stay exact."""
     instr = _trunc(tok, row["instructions"], MAX_INSTR_TOKENS)
     lines = []
     for slot, j in enumerate(perm):
         key, desc = row["options"][j]
         lines.append(option_line(row["qtype"], codes[slot], key, _trunc(tok, desc, MAX_OPT_TOKENS) if desc else None))
-    head = f'<question type="{row["qtype"]}">\n{TYPE_LINE[row["qtype"]]}\n{instr}\n<options>\n'
+    hb = hints_block(tok, row) if hints else ""
+    head = f'<question type="{row["qtype"]}">\n{TYPE_LINE[row["qtype"]]}\n{instr}\n' + (hb + "\n" if hb else "") + "<options>\n"
     spans, c = [], len(head)
     for ln in lines:
         spans.append((c, c + len(ln)))
         c += len(ln) + 1                      # the joining '\n' (or the '\n' before </options>)
-    hb = hints_block(tok, row) if hints else ""
-    body = (head + "\n".join(lines) + "\n</options>\n" + (hb + "\n" if hb else "")
+    body = (head + "\n".join(lines) + "\n</options>\n"
             + "Answer with the code of one option.\n</question>" + TAIL)
     return body, spans
 

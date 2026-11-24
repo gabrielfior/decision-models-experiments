@@ -270,7 +270,7 @@ def test_hints_off_body_is_byte_identical_to_the_pre_hints_prompt(tok):
 
 
 @needs_tok
-def test_hints_on_places_the_block_after_the_options_and_keeps_option_positions(tok):
+def test_hints_on_places_the_block_before_the_options_and_shifts_option_positions_uniformly(tok):
     from inkling import common as C
     from inkling.variants import e_pointer as E
     codes, _ = C.option_codes(tok)
@@ -278,8 +278,10 @@ def test_hints_on_places_the_block_after_the_options_and_keeps_option_positions(
                                                             ("hours", "too many hours")))
     off, on = E.encode(tok, r, codes, "shift:1", hints=False), E.encode(tok, r, codes, "shift:1", hints=True)
     text = tok.decode(on["ids"])
-    assert text.index("</options>") < text.index("<computed>") < text.index("</computed>") < text.index("Answer with the code")
-    assert [p - off["prefix_len"] for p in off["opt_pos"]] == [p - on["prefix_len"] for p in on["opt_pos"]]
+    assert text.index("<computed>") < text.index("</computed>") < text.index("<options>") < text.index("Answer with the code")
+    shift = [(b - on["prefix_len"]) - (a - off["prefix_len"]) for a, b in zip(off["opt_pos"], on["opt_pos"])]
+    assert len(set(shift)) == 1 and shift[0] > 0       # every option moves by the block's length
+    assert [on["ids"][p] for p in on["opt_pos"]] == [off["ids"][p] for p in off["opt_pos"]]
     assert on["ids"][:on["prefix_len"]] == off["ids"][:off["prefix_len"]]
     old = C.HINTS
     try:                                       # the module switch drives encode(hints=None), as train.py --hints does
@@ -305,5 +307,5 @@ def test_hints_cap_and_row_truncation_keep_every_option_and_the_closed_block(tok
     assert len(e["ids"]) <= C.MAX_ROW_TOKENS
     body = tok.decode(e["ids"][e["prefix_len"]:])
     assert all(f"{codes[i]}. opt_{i}: option number {i}" in body for i in range(60))
-    assert "</computed>\nAnswer with the code of one option." in body
+    assert "</computed>\n<options>" in body
     assert len(e["opt_pos"]) == 60 and max(e["opt_pos"]) < len(e["ids"])

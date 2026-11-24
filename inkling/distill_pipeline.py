@@ -428,6 +428,8 @@ class Driver:
     async def run_job(self, job: dict) -> None:
         async with self.sem:
             try:
+                if job.get("mode") == "eval":
+                    return await self._eval(job)
                 return await self._job(job)
             except Exception as e:      # noqa: BLE001  (record and move on; never lose the whole run to one item)
                 self._done({"id": job["id"], "split": job["split"], "family": job["family"], "qtype": job["qtype"],
@@ -472,6 +474,17 @@ class Driver:
             if res["status"] == "kept":
                 self.stats["kept"] += 1
             return self._done(res)
+
+    async def _eval(self, job: dict) -> None:
+        """Teacher accuracy check on a row with a known (code-computed) gold: 3 solver samples, same solver prompt."""
+        item = job["item"]
+        keys = [k for k, _ in item["options"]]
+        msgs = solver_messages(item)
+        base = job["seed_int"] % 200_000_000
+        rs = await asyncio.gather(*(self.call("eval_solver", job, i, msgs, self.se, self.smax, base * 10 + 5 + i) for i in range(3)))
+        self._done({"id": job["id"], "split": "eval", "family": job["family"], "qtype": job["qtype"], "status": "eval",
+                    "gold": keys[job["gold"]], "votes": [parse_solver(r["content"] or "", keys) for r in rs],
+                    "solver_finish": [r["finish_reason"] for r in rs]})
 
     def _done(self, res: dict) -> None:
         self.items.write(json.dumps(res, ensure_ascii=False) + "\n")

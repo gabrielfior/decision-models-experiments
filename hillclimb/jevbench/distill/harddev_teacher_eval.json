@@ -1,0 +1,103 @@
+{
+ "source": "data/harddev/train.jsonl (code-labelled, seed 20261125)",
+ "teacher": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+ "protocol": "3 thinking-mode solver samples per row, same solver prompt/effort as the distill labelling",
+ "results": {
+  "ALL": {
+   "n": 310,
+   "majority_acc": 0.974,
+   "per_sample_acc": 0.972,
+   "unanimous_share": 0.987,
+   "acc_when_unanimous": 0.977,
+   "unparsed_votes": 0
+  },
+  "adversarial": {
+   "n": 30,
+   "majority_acc": 1.0,
+   "per_sample_acc": 1.0,
+   "unanimous_share": 1.0,
+   "acc_when_unanimous": 1.0,
+   "unparsed_votes": 0
+  },
+  "ambiguous": {
+   "n": 30,
+   "majority_acc": 0.933,
+   "per_sample_acc": 0.933,
+   "unanimous_share": 1.0,
+   "acc_when_unanimous": 0.933,
+   "unparsed_votes": 0
+  },
+  "judge": {
+   "n": 30,
+   "majority_acc": 1.0,
+   "per_sample_acc": 0.989,
+   "unanimous_share": 0.967,
+   "acc_when_unanimous": 1.0,
+   "unparsed_votes": 0
+  },
+  "long_policy": {
+   "n": 60,
+   "majority_acc": 0.917,
+   "per_sample_acc": 0.917,
+   "unanimous_share": 0.967,
+   "acc_when_unanimous": 0.931,
+   "unparsed_votes": 0
+  },
+  "multi_hop": {
+   "n": 40,
+   "majority_acc": 1.0,
+   "per_sample_acc": 1.0,
+   "unanimous_share": 1.0,
+   "acc_when_unanimous": 1.0,
+   "unparsed_votes": 0
+  },
+  "probability": {
+   "n": 30,
+   "majority_acc": 1.0,
+   "per_sample_acc": 1.0,
+   "unanimous_share": 1.0,
+   "acc_when_unanimous": 1.0,
+   "unparsed_votes": 0
+  },
+  "qtype:choice": {
+   "n": 201,
+   "majority_acc": 0.97,
+   "per_sample_acc": 0.968,
+   "unanimous_share": 0.995,
+   "acc_when_unanimous": 0.97,
+   "unparsed_votes": 0
+  },
+  "qtype:noul": {
+   "n": 100,
+   "majority_acc": 0.98,
+   "per_sample_acc": 0.977,
+   "unanimous_share": 0.97,
+   "acc_when_unanimous": 0.99,
+   "unparsed_votes": 0
+  },
+  "qtype:score": {
+   "n": 9,
+   "majority_acc": 1.0,
+   "per_sample_acc": 1.0,
+   "unanimous_share": 1.0,
+   "acc_when_unanimous": 1.0,
+   "unparsed_votes": 0
+  },
+  "temporal_numeric": {
+   "n": 60,
+   "majority_acc": 1.0,
+   "per_sample_acc": 0.994,
+   "unanimous_share": 0.983,
+   "acc_when_unanimous": 1.0,
+   "unparsed_votes": 0
+  },
+  "tradeoff": {
+   "n": 30,
+   "majority_acc": 0.967,
+   "per_sample_acc": 0.967,
+   "unanimous_share": 1.0,
+   "acc_when_unanimous": 0.967,
+   "unparsed_votes": 0
+  }
+ }
+}

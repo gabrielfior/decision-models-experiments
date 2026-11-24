@@ -25,6 +25,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -154,6 +155,8 @@ def load_runs(runs: list[str]) -> tuple[list[dict], list[str]]:
         p = Path(r)
         for line in open(p / "items.jsonl"):
             it = json.loads(line)
+            if it.get("split") == "eval":             # teacher accuracy checks on harddev rows, never rows
+                continue
             items[it["id"]] = it                      # a resumed run may re-record an id; keep the last
         if (p / "calls.jsonl").exists():
             calls.append(str(p / "calls.jsonl"))
@@ -272,22 +275,52 @@ def _share(c: Counter) -> dict:
     return {k: round(v / n, 3) for k, v in sorted(c.items())}
 
 
+CANNOT = re.compile(r"insufficient|clarif|no_clear|cannot|undetermin|not_enough|unclear|ambiguous|indetermin")
+
+
 def write_manifest(a, items, out, stats, fam_stats, call_files) -> None:
-    calls = []
-    for f in call_files:
-        for line in open(f):
-            calls.append(json.loads(line))
-    tok_role = defaultdict(Counter)
-    fam_of = {it["id"]: it["family"] for it in items}
-    for c in calls:
-        u = c.get("usage") or {}
-        k = c["role"]
-        tok_role[k]["calls"] += 1
-        tok_role[k]["prompt_tokens"] += u.get("prompt_tokens", 0)
-        tok_role[k]["completion_tokens"] += u.get("completion_tokens", 0)
-        tok_role[k][f"finish_{c.get('finish_reason')}"] += 1
-        tok_role[f"{k}/{fam_of.get(c['item_id'], '?')}"]["completion_tokens"] += u.get("completion_tokens", 0)
-        tok_role[f"{k}/{fam_of.get(c['item_id'], '?')}"]["calls"] += 1
+    """Streams the call logs once: token/latency tallies, the combined data/distill/calls.jsonl, the readable sample."""
+    log_items = {}
+    for r in a.log_only_runs or []:
+        for line in open(Path(r) / "items.jsonl"):
+            it = json.loads(line)
+            log_items[it["id"]] = it
+        call_files = call_files + [str(Path(r) / "calls.jsonl")]
+    fam_of = {it["id"]: it["family"] for it in list(items) + list(log_items.values())}
+    status = {it["id"]: it["status"] for it in items}
+    status.update({i: "pilot_" + it["status"] for i, it in log_items.items()})
+    # sample: every call of items drawn per (family, outcome), up to 200 calls (pilot items excluded)
+    rng = random.Random(f"{SEED_BASE}|sample")
+    ids = sorted(status)
+    rng.shuffle(ids)
+    want, per = set(), Counter()
+    for i in ids:
+        if status[i].startswith("pilot_") or per[(fam_of[i], status[i])] >= 5:
+            continue
+        want.add(i)
+        per[(fam_of[i], status[i])] += 1
+    tok_role, lat, sample = defaultdict(Counter), defaultdict(list), defaultdict(list)
+    n_calls = 0
+    with open(OUT / "calls.jsonl.tmp", "w") as allf:
+        for f in call_files:
+            run = Path(f).parent.name
+            for line in open(f):
+                c = json.loads(line)
+                n_calls += 1
+                u = c.get("usage") or {}
+                k = c["role"]
+                fam = fam_of.get(c["item_id"], "?")
+                for key in (k, f"{k}/{fam}"):
+                    tok_role[key]["calls"] += 1
+                    tok_role[key]["prompt_tokens"] += u.get("prompt_tokens", 0)
+                    tok_role[key]["completion_tokens"] += u.get("completion_tokens", 0)
+                    tok_role[key]["reasoning_tokens"] += (u.get("completion_tokens_details") or {}).get("reasoning_tokens", 0) or 0
+                tok_role[k][f"finish_{c.get('finish_reason')}"] += 1
+                lat[k].append(c.get("latency_s") or 0)
+                allf.write(json.dumps({"run": run, **c}, ensure_ascii=False) + "\n")
+                if c["item_id"] in want:
+                    sample[c["item_id"]].append(c)
+    os.replace(OUT / "calls.jsonl.tmp", OUT / "calls.jsonl")
     agree = {}
     for fam, fs in sorted(fam_stats.items()):
         agree[fam] = {"jobs": fs["jobs"], "author_valid": fs["items"],
@@ -295,58 +328,67 @@ def write_manifest(a, items, out, stats, fam_stats, call_files) -> None:
                       "keep_rate_of_valid_items": round(fs["kept_by_vote"] / max(1, fs["items"]), 3),
                       "solver_vote_agreement": round(fs["solver_votes_agree"] / max(1, fs["solver_calls"]), 3),
                       "unanimous_share_of_kept": round(fs["kept_unanimous_True"] / max(1, fs["kept_by_vote"]), 3),
+                      "author_invalid": fs["status_author_invalid"],
                       "drops": {k: v for k, v in fs.items() if k.startswith("dropped_")}}
+    allrows = out["train"] + out["dev"]
+    noul = defaultdict(Counter)
+    for r in allrows:
+        if r["qtype"] == "noul":
+            noul[r["family"]][r["options"][r["label"]][0]] += 1
+    amb = Counter()
+    for r in allrows:
+        if r["family"] == "distill_ambiguous":
+            amb["cannot_decide_gold" if CANNOT.search(r["options"][r["label"]][0]) else "concrete_gold"] += 1
+    results = []
+    for r in list(a.runs) + list(a.log_only_runs or []):
+        for f in sorted(Path(r).glob("result_*.json")):
+            results.append({"run": Path(r).name, **json.loads(f.read_text())})
     man = {"builder": "inkling/build_distill_data.py (+ inkling/distill_pipeline.py, inkling/distill_modal.py)",
            "teacher": a.teacher, "engine": a.engine,
            "labelling": ("DeepSeek teacher authors each item from a code-drawn seed and a family description (no JevBench "
                          "text); 3 independent thinking-mode solver samples answer without the intended answer; kept iff "
                          "the solver majority equals the author's answer; label = that option; teacher_probs = solver "
                          f"votes, add-{ALPHA} smoothed. No Claude/Anthropic model wrote or labelled any row."),
+           "runs_used_for_rows": [Path(r).name for r in a.runs],
+           "runs_logged_only": [Path(r).name for r in (a.log_only_runs or [])],
            "rows": {s: len(r) for s, r in out.items()},
            "by_family": {s: dict(sorted(Counter(r["family"] for r in rs).items())) for s, rs in out.items()},
            "by_qtype": {s: dict(sorted(Counter(r["qtype"] for r in rs).items())) for s, rs in out.items()},
+           "by_family_qtype": {s: dict(sorted(Counter(f"{r['family']}/{r['qtype']}" for r in rs).items())) for s, rs in out.items()},
            "share_by_qtype": {s: _share(Counter(r["qtype"] for r in rs)) for s, rs in out.items()},
            "label_position": {s: {q: dict(sorted(Counter(r["label"] for r in rs if r["qtype"] == q).items()))
                                   for q in ("choice", "noul", "score")} for s, rs in out.items()},
+           "noul_gold_by_family": {f: dict(c) for f, c in sorted(noul.items())},
+           "ambiguous_gold_kind": dict(amb),
+           "unanimous_share": {s: round(sum(max(r["teacher_probs"]) == round((3 + ALPHA) / (3 + ALPHA * r["n_options"]), 6)
+                                            for r in rs) / max(1, len(rs)), 3) for s, rs in out.items()},
            "state_tokens": {s: _tok_summary([r["_tokens"] for r in rs]) for s, rs in out.items()},
            "agreement_by_family": agree,
            "drops": dict(sorted(stats.items())),
            "author_invalid_reasons": dict(Counter(w for it in items for w in it.get("author_fail", []))),
            "tokens": {k: dict(v) for k, v in sorted(tok_role.items())},
-           "jobs": len(items), "calls": len(calls),
+           "jobs": len(items), "calls": n_calls, "run_results": results,
            "cost_usd": json.loads(a.cost) if a.cost else None,
            "limits": {"state_tokens": 5800, "instruction_tokens": 512, "option_tokens": 48}}
     (OUT / "manifest.json").write_text(json.dumps(man, indent=1))
     LOGDIR.mkdir(parents=True, exist_ok=True)
-    stats_out = {k: man[k] for k in ("teacher", "engine", "rows", "by_family", "by_qtype", "agreement_by_family", "drops",
-                                     "tokens", "jobs", "calls", "cost_usd")}
-    lat = defaultdict(list)
-    for c in calls:
-        lat[c["role"]].append(c.get("latency_s") or 0)
+    stats_out = {k: man[k] for k in ("teacher", "engine", "runs_used_for_rows", "runs_logged_only", "rows", "by_family",
+                                     "by_qtype", "agreement_by_family", "noul_gold_by_family", "ambiguous_gold_kind",
+                                     "drops", "tokens", "jobs", "calls", "run_results", "cost_usd")}
     stats_out["latency_s"] = {k: _tok_summary(v) for k, v in lat.items()}
     (LOGDIR / "stats.json").write_text(json.dumps(stats_out, indent=1))
-    # readable sample: every call of ~65 items (stratified by family and outcome), up to 200 calls
-    rng = random.Random(f"{SEED_BASE}|sample")
-    by = defaultdict(list)
-    for c in calls:
-        by[c["item_id"]].append(c)
-    ids = sorted(by)
-    rng.shuffle(ids)
-    status = {it["id"]: it["status"] for it in items}
-    pick, nc, per = [], 0, Counter()
-    for i in ids:
-        key = (fam_of.get(i), status.get(i))
-        if per[key] >= 6:
-            continue
-        if nc + len(by[i]) > 200:
-            continue
-        pick.append(i)
-        per[key] += 1
-        nc += len(by[i])
+    keep = ("item_id", "family", "item_status", "role", "call_idx", "model", "engine", "params", "latency_s", "usage",
+            "finish_reason", "messages", "reasoning", "content", "ts")
+    nc = 0
     with open(LOGDIR / "calls_sample.jsonl", "w") as f:
-        for i in pick:
-            for c in by[i]:
-                f.write(json.dumps({**c, "item_status": status.get(i), "family": fam_of.get(i)}, ensure_ascii=False) + "\n")
+        for i in sorted(sample, key=lambda i: (fam_of[i], status[i], i)):
+            cs = sample[i]
+            if nc + len(cs) > 200:
+                continue
+            for c in sorted(cs, key=lambda c: (c["role"] != "author", c["call_idx"])):
+                c = {**c, "item_status": status[i], "family": fam_of[i]}
+                f.write(json.dumps({k: c.get(k) for k in keep}, ensure_ascii=False) + "\n")
+            nc += len(cs)
     print(json.dumps({k: man[k] for k in ("rows", "by_family", "by_qtype", "drops")}, indent=1))
     print(json.dumps(agree, indent=1))
 
@@ -393,6 +435,39 @@ def cmd_inspect(a) -> None:
     print({k: dict(v) for k, v in fin.items()})
 
 
+def cmd_evalreport(a) -> None:
+    """Teacher accuracy on code-labelled data/harddev rows (eval jobs): per family, majority-of-3 and per-sample."""
+    rows = [json.loads(l) for l in open(Path(a.run) / "items.jsonl")]
+    rows = [r for r in rows if r.get("split") == "eval"]
+    by = defaultdict(list)
+    for r in rows:
+        by[r["family"]].append(r)
+        by["ALL"].append(r)
+        by[f"qtype:{r['qtype']}"].append(r)
+    out = {}
+    for f, rs in sorted(by.items()):
+        maj_ok, vote_ok, nv, unan, unan_ok, unparsed = 0, 0, 0, 0, 0, 0
+        for r in rs:
+            c = Counter(v for v in r["votes"] if v is not None)
+            top, n = (c.most_common(1)[0] if c else (None, 0))
+            maj_ok += int(n >= 2 and top == r["gold"])
+            vote_ok += sum(v == r["gold"] for v in r["votes"])
+            nv += len(r["votes"])
+            unparsed += sum(v is None for v in r["votes"])
+            if n == 3:
+                unan += 1
+                unan_ok += int(top == r["gold"])
+        out[f] = {"n": len(rs), "majority_acc": round(maj_ok / len(rs), 3), "per_sample_acc": round(vote_ok / max(1, nv), 3),
+                  "unanimous_share": round(unan / len(rs), 3), "acc_when_unanimous": round(unan_ok / max(1, unan), 3),
+                  "unparsed_votes": unparsed}
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text(json.dumps({"source": "data/harddev/train.jsonl (code-labelled, seed 20261125)", "teacher": a.teacher,
+                                       "protocol": "3 thinking-mode solver samples per row, same solver prompt/effort as the distill labelling",
+                                       "results": out}, indent=1))
+    for f, v in out.items():
+        print(f"{f:22s} {v}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -405,6 +480,7 @@ def main(argv=None):
     s.add_argument("--family-weights", default=None, help="JSON {family: weight} instead of the target shares")
     f = sub.add_parser("finalize")
     f.add_argument("--runs", nargs="+", required=True)
+    f.add_argument("--log-only-runs", nargs="*", default=[], help="runs whose calls are logged but whose items are not used")
     f.add_argument("--tokenizer", default=os.environ.get("INKLING_TOKENIZER", "thinkingmachines/Inkling-2-Mini"))
     f.add_argument("--teacher", default="deepseek-ai/DeepSeek-V4.1-Flash-1017")
     f.add_argument("--engine", default="vLLM v0.34.0 (self-hosted on Modal)")
@@ -413,8 +489,12 @@ def main(argv=None):
     f.add_argument("--log-dir", default=str(LOGDIR))
     i = sub.add_parser("inspect")
     i.add_argument("--runs", nargs="+", required=True)
+    e = sub.add_parser("evalreport")
+    e.add_argument("--run", required=True)
+    e.add_argument("--out", default=str(LOGDIR / "harddev_teacher_eval.json"))
+    e.add_argument("--teacher", default="deepseek-ai/DeepSeek-V4.1-Flash-1017")
     a = ap.parse_args(argv)
-    {"seeds": cmd_seeds, "finalize": cmd_finalize, "inspect": cmd_inspect}[a.cmd](a)
+    {"seeds": cmd_seeds, "finalize": cmd_finalize, "inspect": cmd_inspect, "evalreport": cmd_evalreport}[a.cmd](a)
 
 
 if __name__ == "__main__":

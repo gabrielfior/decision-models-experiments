@@ -32,3 +32,8 @@ here (same generator as the synth training data). Verdict: revert; no more synth
 
 ## 2026-11-24 11:3x — E pointer + 30k synth (f-e-s0) vs incumbent r-e-pure (no synth)
 dev 0.786 vs 0.787, Jev 188/189 vs 198/197. Second synth round with no selection gain (and a test drop). Synthetic data closed as a lever.
+
+## 2026-11-24 12:0x — round h1: F pause tokens (K=16, before tail) on E pointer
+dev 0.794 vs 0.787 (paired +7, p=0.49), hard-dev 0.580 vs 0.592 (-18 items), Jev 196/194 vs 198/197. Mixed and inside noise: reverted.
+## round h2 launched: E pointer + DeepSeek distill (8,382 rows) replacing 18k open rows (train9k9,open:12000,distill), soft-weight 0.5.
+Teacher check: 97.4% on 310 hard-dev rows (temporal_numeric 60/60, long_policy 55/60); votes near-unanimous, so soft targets ~ smoothed one-hots.

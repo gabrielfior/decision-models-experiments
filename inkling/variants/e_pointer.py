@@ -31,25 +31,10 @@ def add_args(ap):
 
 
 # ----------------------------------------------------------------------------- encode
-def _body_and_spans(tok, row: dict, codes: list[str], perm: list[int]) -> tuple[str, list[tuple[int, int]]]:
-    """The body string exactly as common.encode builds it, plus each option line's char span in it."""
-    instr = C._trunc(tok, row["instructions"], C.MAX_INSTR_TOKENS)
-    lines = []
-    for slot, j in enumerate(perm):
-        key, desc = row["options"][j]
-        lines.append(C.option_line(row["qtype"], codes[slot], key, C._trunc(tok, desc, C.MAX_OPT_TOKENS) if desc else None))
-    head = f'<question type="{row["qtype"]}">\n{C.TYPE_LINE[row["qtype"]]}\n{instr}\n<options>\n'
-    spans, c = [], len(head)
-    for ln in lines:
-        spans.append((c, c + len(ln)))
-        c += len(ln) + 1                      # the joining '\n' (or the '\n' before </options>)
-    body = head + "\n".join(lines) + "\n</options>\nAnswer with the code of one option.\n</question>" + C.TAIL
-    return body, spans
-
-
-def encode(tok, row: dict, codes: list[str], order: str = "identity", rng=None) -> dict:
-    e = C.encode(tok, row, codes, order, rng)          # draws the shuffle exactly once; reuse e["perm"]
-    body, spans = _body_and_spans(tok, row, codes, e["perm"])
+def encode(tok, row: dict, codes: list[str], order: str = "identity", rng=None, hints: bool | None = None) -> dict:
+    hints = C.HINTS if hints is None else hints
+    e = C.encode(tok, row, codes, order, rng, hints=hints)   # draws the shuffle exactly once; reuse e["perm"]
+    body, spans = C.build_body(tok, row, codes, e["perm"], hints)   # the same body string, plus option-line spans
     enc = tok(body, add_special_tokens=False, return_offsets_mapping=True)
     body_ids = list(enc["input_ids"])
     assert body_ids == e["ids"][e["prefix_len"]:], f"e_pointer: body re-tokenisation differs from common.encode ({row['id']})"

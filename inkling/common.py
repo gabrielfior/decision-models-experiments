@@ -17,6 +17,7 @@ Prompt (Strands-v2-style "state / question / options" inside Inkling's chat temp
     A. key: description
     B. ...
     </options>
+    [<computed> ... </computed>]          only with hints on (HINTS / encode(hints=True)), see inkling/hints.py
     Answer with the code of one option.
     </question><|end_message|><|message_model|><|content_text|>
 
@@ -45,6 +46,8 @@ MAX_STATE_TOKENS = 6000       # JevBench hard long_policy states reach ~3.8k tok
 MAX_INSTR_TOKENS = 512
 MAX_OPT_TOKENS = 48          # per option description
 MAX_ROW_TOKENS = 7168
+HINTS = False                # computed-hints block in the prompt (inkling/hints.py); train.py --hints sets this
+HINTS_MAX_TOKENS = 400       # hard cap on that block
 
 HEAD = "<|message_system|><|content_text|>Thinking effort level: 0<|end_message|><|message_user|><|content_text|>"
 TAIL = "<|end_message|><|message_model|><|content_text|>"
@@ -101,18 +104,45 @@ def perm_for(row: dict, order: str = "identity", rng=None) -> list[int]:
     return perm
 
 
-def encode(tok, row: dict, codes: list[str], order: str = "identity", rng=None) -> dict:
-    """Token ids of one row + the label in presented order + prefix_len (state block length)."""
-    perm = perm_for(row, order, rng)
-    state = _trunc(tok, row["state"], MAX_STATE_TOKENS)
+def hints_block(tok, row: dict) -> str:
+    """inkling/hints.py's <computed> block for the row, at most HINTS_MAX_TOKENS tokens (whole lines are dropped by
+    asking for a smaller budget; never cut mid-line, so </computed> always closes it). "" when nothing applies."""
+    from inkling.hints import TARGET_TOKENS, compute_hints
+    budget = TARGET_TOKENS
+    for _ in range(8):
+        h = compute_hints(row, budget)
+        if not h or len(tok.encode(h, add_special_tokens=False)) <= HINTS_MAX_TOKENS:
+            return h
+        budget = budget * 3 // 4
+    return ""
+
+
+def build_body(tok, row: dict, codes: list[str], perm: list[int], hints: bool = False) -> tuple[str, list[tuple[int, int]]]:
+    """The question body (everything after </state>) and each option line's char span in it. The hints block, when
+    on, sits after </options> and before the answer line, so option spans and option-line tokens do not move."""
     instr = _trunc(tok, row["instructions"], MAX_INSTR_TOKENS)
     lines = []
     for slot, j in enumerate(perm):
         key, desc = row["options"][j]
         lines.append(option_line(row["qtype"], codes[slot], key, _trunc(tok, desc, MAX_OPT_TOKENS) if desc else None))
+    head = f'<question type="{row["qtype"]}">\n{TYPE_LINE[row["qtype"]]}\n{instr}\n<options>\n'
+    spans, c = [], len(head)
+    for ln in lines:
+        spans.append((c, c + len(ln)))
+        c += len(ln) + 1                      # the joining '\n' (or the '\n' before </options>)
+    hb = hints_block(tok, row) if hints else ""
+    body = (head + "\n".join(lines) + "\n</options>\n" + (hb + "\n" if hb else "")
+            + "Answer with the code of one option.\n</question>" + TAIL)
+    return body, spans
+
+
+def encode(tok, row: dict, codes: list[str], order: str = "identity", rng=None, hints: bool | None = None) -> dict:
+    """Token ids of one row + the label in presented order + prefix_len (state block length).
+    hints=None follows the module switch HINTS (train.py --hints); an explicit bool overrides it."""
+    perm = perm_for(row, order, rng)
+    state = _trunc(tok, row["state"], MAX_STATE_TOKENS)
     prefix = HEAD + "<state>\n" + state + "\n</state>\n"
-    body = (f'<question type="{row["qtype"]}">\n{TYPE_LINE[row["qtype"]]}\n{instr}\n<options>\n'
-            + "\n".join(lines) + "\n</options>\nAnswer with the code of one option.\n</question>" + TAIL)
+    body, _ = build_body(tok, row, codes, perm, HINTS if hints is None else hints)
     pre_ids = tok.encode(prefix, add_special_tokens=False)
     body_ids = tok.encode(body, add_special_tokens=False)
     if len(pre_ids) + len(body_ids) > MAX_ROW_TOKENS:      # long option lists: shrink the state

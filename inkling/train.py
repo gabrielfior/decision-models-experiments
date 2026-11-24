@@ -94,11 +94,15 @@ def main(argv=None):
     ap.add_argument("--soft-weight", type=float, default=0.0,
                     help="rows with teacher_probs: loss = (1-w)*CE(label) + w*CE(teacher_probs) (distillation soft targets)")
     ap.add_argument("--time-limit-h", type=float, default=20.0)
+    ap.add_argument("--hints", action="store_true",
+                    help="append inkling/hints.py's <computed> date/time/amount block to every prompt "
+                         "(train, dev, hard-dev and JevBench alike; recorded in metrics args, honoured by export)")
     a0, _ = ap.parse_known_args(argv)
     vmod = importlib.import_module(f"inkling.variants.{a0.variant}")
     if hasattr(vmod, "add_args"):
         vmod.add_args(ap)
     a = ap.parse_args(argv)
+    C.HINTS = a.hints                                # every C.encode / variant encode below follows this switch
     os.makedirs(a.out, exist_ok=True)
     torch.manual_seed(a.seed)
     rng = np.random.default_rng(a.seed)

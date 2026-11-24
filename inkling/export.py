@@ -18,6 +18,7 @@ DecisionOnlyInkling (below) loads the artefact: decoder + head only, returns opt
 from __future__ import annotations
 
 import argparse
+import functools
 import importlib
 import json
 import os
@@ -76,6 +77,7 @@ def main(argv=None):
     keys = ("variant", "loop_passes", "post_keep", "last_pass_layers", "e_width", "e_hybrid", "rank", "no_expert_lora")
     for ar in args[1:]:
         assert all(ar.get(k) == args[0].get(k) for k in keys), "runs must share variant flags"
+        assert bool(ar.get("hints")) == bool(args[0].get("hints")), "runs must share --hints (runs before it had none)"
     va = types.SimpleNamespace(**{**args[0], "zero_shot": False})
     vmod = importlib.import_module(f"inkling.variants.{va.variant}")
 
@@ -101,7 +103,7 @@ def main(argv=None):
     torch.save(head, os.path.join(a.out, "decider_head.pt"))
     meta = {"decision_only": True, "variant": va.variant, "head_kind": head_kind(va.variant), "runs": runs, "temps": temps,
             "loop_passes": va.loop_passes, "n_layers_kept": len(tm.layers), "e_width": getattr(va, "e_width", None),
-            "e_hybrid": bool(getattr(va, "e_hybrid", False)),
+            "e_hybrid": bool(getattr(va, "e_hybrid", False)), "hints": bool(getattr(va, "hints", False)),
             "n_params_decoder_b": sum(v.numel() for v in sd.values()) / 1e9,
             "note": "No vocabulary head is saved; the artefact returns option probabilities only."}
     json.dump(meta, open(os.path.join(a.out, "decider.json"), "w"), indent=1)
@@ -177,6 +179,8 @@ class DecisionOnlyInkling:
             self.ph.eval()
             self.W = head["readout"]["W"].to(device).float() if "readout" in head else None
             self.encode = E.encode
+        # an artefact trained with --hints encodes with the <computed> block; bound here, not via the global C.HINTS
+        self.encode = functools.partial(self.encode, hints=bool(meta.get("hints", False)))
         self.layers = self.decoder.layers      # so common.text_model() resolves to the decoder
 
     def _readout(self, h, omask):

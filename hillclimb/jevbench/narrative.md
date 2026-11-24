@@ -25,3 +25,7 @@ Dev alone misranks B (best dev, worst Jev). Hard-dev puts B and D last, matching
 (paired McNemar, hillclimb/compare.py). Incumbent for the hillclimb: E pointer head (best hard-dev). The A/C/E JevBench
 spread (198-199) is inside seed noise; the 204 tta2 is the max of 12 numbers and is not a headline.
 User priorities (budget ~$250-300 left): F pause tokens, code-labelled synth, recipe tuning + soup, DeepSeek distillation; reserve ~$60 for the final.
+
+## 2026-11-24 10:5x — C-post3 + 30k code-labelled synth (f-c3-s0) vs its no-synth control
+dev 0.788 vs 0.798 (paired: -10, p=0.37), Jev 199/198 vs 198/197. Synth gives no gain at ~7x the cost ($78 vs $11). Hard-dev is not used
+here (same generator as the synth training data). Verdict: revert; no more synth spend unless f-e-s0 says otherwise.

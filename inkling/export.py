@@ -119,7 +119,18 @@ def main(argv=None):
         jev = C.jevbench_rows()
         jp = C.predict(d, d.tok, jev, d.codes, lambda m, b: m.logits(b), orders=("identity", "reversed"), encode_fn=d.encode)
         plain = [{**p, "logits_by_order": p["logits_by_order"][:1]} for p in jp]
-        rep = {"jev_official_plain": J.official_score(jev, plain, d.temps, a.out, "export-plain"),
+        from inkling.train import family_acc
+        sel = {}
+        dv = C.load_rows("dev")
+        dv = [dv[i] for i in np.random.default_rng(123).choice(len(dv), min(1000, len(dv)), replace=False)]  # = train.py dev
+        for split, rows in (("dev", dv), ("harddev", C.load_rows("harddev"))):
+            sp = C.predict(d, d.tok, rows, d.codes, lambda m, b: m.logits(b), orders=("identity",), encode_fn=d.encode)
+            sel[f"{split}_plain"] = C.metrics(sp, d.temps)
+            sel[f"{split}_by_family"] = family_acc(rows, sp, d.temps)
+            sel[f"{split}_preds"] = [{**p, "logits_by_order": [(pp, np.asarray(z).tolist()) for pp, z in p["logits_by_order"]]} for p in sp]
+        json.dump({k: v for k, v in sel.items() if k.endswith("_preds")}, open(os.path.join(a.out, "preds_sel.json"), "w"))
+        rep = {**{k: v for k, v in sel.items() if not k.endswith("_preds")},
+               "jev_official_plain": J.official_score(jev, plain, d.temps, a.out, "export-plain"),
                "jev_official_tta2": J.official_score(jev, jp, d.temps, a.out, "export-tta2", port=8898),
                "has_lm_head": any("lm_head" in n for n, _ in d.decoder.named_parameters())}
         if ref["jev"]:

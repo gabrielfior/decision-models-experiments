@@ -91,6 +91,8 @@ def main(argv=None):
     ap.add_argument("--loop-passes", type=int, default=None)
     ap.add_argument("--zero-shot", action="store_true", help="no training: evaluate the variant as built")
     ap.add_argument("--save-adapter", action="store_true")
+    ap.add_argument("--soft-weight", type=float, default=0.0,
+                    help="rows with teacher_probs: loss = (1-w)*CE(label) + w*CE(teacher_probs) (distillation soft targets)")
     ap.add_argument("--time-limit-h", type=float, default=20.0)
     a0, _ = ap.parse_known_args(argv)
     vmod = importlib.import_module(f"inkling.variants.{a0.variant}")
@@ -150,6 +152,9 @@ def main(argv=None):
         for step in range(n_steps):
             idx = order[step * a.batch:(step + 1) * a.batch]
             encs = [getattr(variant, "encode", C.encode)(tok, rows[i], codes, "shuffle", rng) for i in idx]
+            for e, i in zip(encs, idx):
+                tp = rows[i].get("teacher_probs")
+                e["soft"] = [float(tp[j]) for j in e["perm"]] if (tp and a.soft_weight > 0) else None
             encs.sort(key=lambda e: len(e["ids"]))
             # micro-batches under a token budget
             mbs, cur = [], []
@@ -162,7 +167,19 @@ def main(argv=None):
             for mb in mbs:
                 batch = C.collate(mb, pad)
                 z = variant.score(pm, batch)
-                loss = torch.nn.functional.cross_entropy(z.float(), batch["labels"], reduction="sum") / len(encs)
+                ce = torch.nn.functional.cross_entropy(z.float(), batch["labels"], reduction="none")
+                if a.soft_weight > 0 and any(e.get("soft") for e in mb):
+                    logp = torch.log_softmax(z.float(), -1).masked_fill(~batch["omask"], 0.0)
+                    soft = torch.zeros_like(logp)
+                    has = torch.zeros(len(mb), dtype=torch.bool, device=z.device)
+                    for b, e in enumerate(mb):
+                        if e.get("soft"):
+                            t = torch.tensor(e["soft"], device=z.device)
+                            soft[b, : len(t)] = t / t.sum()
+                            has[b] = True
+                    sce = -(soft * logp).sum(-1)
+                    ce = torch.where(has, (1 - a.soft_weight) * ce + a.soft_weight * sce, ce)
+                loss = ce.sum() / len(encs)
                 loss.backward()
                 tot += float(loss)
             torch.nn.utils.clip_grad_norm_(lora_params + head_params, 1.0)

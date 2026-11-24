@@ -56,3 +56,6 @@ Next: 3-seed weight soup of E-pure (export.py --verify now also scores dev + har
 ## 2026-11-24 16:4x — 3-seed soup of E pointer (soup-e-pure-3): new incumbent
 Decision-only export (no lm_head, verified). dev 804 (seeds 787/794/784), hard-dev 894 (888/864/890), Jev 198 plain / 199 tta2.
 Paired vs r-e-pure: dev +17, p=0.057 -> keep. Gains on selection; JevBench flat (198 -> 198/199), inside ±3 seed noise.
+
+## 2026-11-24 17:0x — user stopped the hillclimb
+User: JevBench is not improving; h2 distill round killed at step ~400/1893 (after one preemption). No result. Best: soup-e-pure-3 (Jev 198/199).

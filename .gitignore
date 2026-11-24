@@ -16,3 +16,4 @@ runs/
 # workflow worktrees
 .claude/worktrees/
 data/open/train.jsonl
+data/synth/train.jsonl

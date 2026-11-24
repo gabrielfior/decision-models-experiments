@@ -32,6 +32,7 @@ image = (
     .add_local_dir("data/splits", remote_path="/root/data/splits")
     .add_local_dir("data/raw", remote_path="/root/data/raw")
     .add_local_dir("data/open", remote_path="/root/data/open")
+    .add_local_dir("data/synth", remote_path="/root/data/synth")
     .add_local_dir("jevbench/jevbench", remote_path="/root/jevbench/jevbench")
     .add_local_dir("jevbench/datasets/public", remote_path="/root/jevbench/datasets/public")
     .add_local_dir("inkling", remote_path="/root/inkling")

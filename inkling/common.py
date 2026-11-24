@@ -41,10 +41,10 @@ sys.path.insert(0, str(ROOT))
 import prepare as P  # noqa: E402  (rows, splits, scoring helpers from the earlier sessions)
 
 MODEL_ID = os.environ.get("INKLING_ID", "thinkingmachines/Inkling-2-Mini")
-MAX_STATE_TOKENS = 1024
+MAX_STATE_TOKENS = 6000       # JevBench hard long_policy states reach ~3.8k tokens (was 1024: truncated 37 items)
 MAX_INSTR_TOKENS = 512
 MAX_OPT_TOKENS = 48          # per option description
-MAX_ROW_TOKENS = 2560
+MAX_ROW_TOKENS = 7168
 
 HEAD = "<|message_system|><|content_text|>Thinking effort level: 0<|end_message|><|message_user|><|content_text|>"
 TAIL = "<|end_message|><|message_model|><|content_text|>"
@@ -146,6 +146,7 @@ def collate(encs: list[dict], pad_id: int, device: str = "cuda"):
 
 # ----------------------------------------------------------------------------- data
 OPEN_DATA = ROOT / "data" / "open"          # built by inkling/build_open_data.py (variant-independent)
+SYNTH_DATA = ROOT / "data" / "synth"        # code-labelled reasoning rows, built by inkling/build_synth_data.py
 
 
 def load_rows(split: str) -> list[dict]:
@@ -153,8 +154,8 @@ def load_rows(split: str) -> list[dict]:
     'open' = openly licensed extra rows (data/open/train.jsonl, same row layout)."""
     if split == "train9k9":
         return P.load_split("train") + P.load_split("heldout")
-    if split == "open":
-        p = OPEN_DATA / "train.jsonl"
+    if split in ("open", "synth"):
+        p = (OPEN_DATA if split == "open" else SYNTH_DATA) / "train.jsonl"
         return [json.loads(l) for l in open(p)] if p.exists() else []
     return P.load_split(split)
 
@@ -293,7 +294,7 @@ def fit_temps(preds: list[dict]) -> dict:
 
 
 def predict(model, tok, rows, codes, score_fn, orders=("identity",), batch_size: int = 8, device: str = "cuda",
-            encode_fn=None) -> list[dict]:
+            encode_fn=None, max_tokens: int = 8192) -> list[dict]:
     """score_fn(model, batch) -> (B, nmax) logits. Returns preds for metrics()/fit_temps()."""
     import torch
     preds = [{"id": r["id"], "qtype": r["qtype"], "label": r["label"], "logits_by_order": []} for r in rows]
@@ -301,12 +302,19 @@ def predict(model, tok, rows, codes, score_fn, orders=("identity",), batch_size:
     for order in orders:
         encs = [(encode_fn or encode)(tok, r, codes, order) for r in rows]
         idx = sorted(range(len(encs)), key=lambda i: len(encs[i]["ids"]))
-        for s in range(0, len(idx), batch_size):
-            chunk = [encs[i] for i in idx[s: s + batch_size]]
+        groups, cur = [], []
+        for i in idx:                      # token budget: long rows (eager attention is O(L^2)) go in small batches
+            if cur and (len(cur) >= batch_size or (len(cur) + 1) * len(encs[i]["ids"]) > max_tokens):
+                groups.append(cur); cur = []
+            cur.append(i)
+        if cur:
+            groups.append(cur)
+        for g in groups:
+            chunk = [encs[i] for i in g]
             batch = collate(chunk, pad, device)
             with torch.no_grad():
                 z = score_fn(model, batch).float().cpu().numpy()
-            for k, i in enumerate(idx[s: s + batch_size]):
+            for k, i in enumerate(g):
                 if row_order_applies(rows[i], order):
                     preds[i]["logits_by_order"].append((encs[i]["perm"], z[k, : encs[i]["n"]]))
     return preds

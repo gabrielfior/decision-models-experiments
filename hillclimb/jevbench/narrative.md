@@ -9,3 +9,19 @@ Training adds only +2 to +5 over zero-shot, within the ±4 seed noise. The remai
 - C and E trained with code-labelled synthetic data (f-c3-s0, f-e-s0), about 10 h.
 - DeepSeek-V4.1-Flash distillation data (distill-agent), capped at $150.
 - Hard-dev scoring of the baselines.
+
+## 2026-11-24 — full-state re-runs of the Phase 2 variants (30k rows, seed 0)
+
+| run | dev | hard-dev | Jev plain / tta2 |
+|---|---|---|---|
+| A r-a0 | 0.761 | 0.576 | 198 / 199 |
+| B r-b-qb | 0.795 | 0.538 | 170 / 173 |
+| C r-c-post3 | 0.779 | 0.581 | 198 / 195 |
+| C r-c-post0 | 0.758 | 0.579 | 199 / 204 |
+| D r-d-p2 | 0.771 | 0.525 | 188 / 188 |
+| E r-e-pure | 0.787 | 0.592 | 198 / 197 |
+
+Dev alone misranks B (best dev, worst Jev). Hard-dev puts B and D last, matching the test set, so the selector is dev + hard-dev
+(paired McNemar, hillclimb/compare.py). Incumbent for the hillclimb: E pointer head (best hard-dev). The A/C/E JevBench
+spread (198-199) is inside seed noise; the 204 tta2 is the max of 12 numbers and is not a headline.
+User priorities (budget ~$250-300 left): F pause tokens, code-labelled synth, recipe tuning + soup, DeepSeek distillation; reserve ~$60 for the final.

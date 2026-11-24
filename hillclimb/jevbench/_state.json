@@ -37,7 +37,13 @@
  "rounds": [
   "baseline",
   "p1-c3-nosynth",
-  "p1-a-4pass"
+  "p1-a-4pass",
+  "p2-r-a0",
+  "p2-r-b-qb",
+  "p2-r-c-post3",
+  "p2-r-c-post0",
+  "p2-r-d-p2",
+  "p2-r-e-pure"
  ],
  "constraints": [
   "decision-only export (no lm_head)",
@@ -55,5 +61,9 @@
   ],
   "leftover": "reserve ~$60 for final 3 seeds + soup + official score; stop when picked ideas plateau",
   "synth_runs": "keep f-c3-s0 and f-e-s0"
+ },
+ "incumbent": {
+  "run": "r-e-pure",
+  "why": "best hard-dev (0.592), dev 0.787; selector validated: hard-dev ranks B and D-p2 last, matching JevBench"
  }
 }

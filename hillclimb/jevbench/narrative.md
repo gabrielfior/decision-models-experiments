@@ -42,3 +42,4 @@ Teacher check: 97.4% on 310 hard-dev rows (temporal_numeric 60/60, long_policy 5
 ## 2026-11-24 14:2x — round h3: E pointer, LoRA rank 128
 dev 0.790 vs 0.787, hard-dev 0.579 vs 0.592, Jev 194/195 vs 198/197. No gain: reverted. h1 and h3 both land at hard-dev ~870,
 so the incumbent's 888 may be a lucky seed. Launched h4: incumbent recipe with seeds 1 and 2 (noise estimate, and the soup ingredients if E-pure stays best).
+- 15:3x: h2 was preempted by Modal at ~step 930 (~3.5 h, ~$22 lost) and restarted from step 0 (no checkpoint/resume in train.py); new ETA ~7 h.

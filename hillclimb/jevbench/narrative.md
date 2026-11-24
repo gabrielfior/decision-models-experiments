@@ -2,7 +2,7 @@
 
 **Headline so far:** 201/231 (A readout, 4 loop passes), vs 196 zero-shot with full-length states and ~214 for the Strands v2 26B-A4B target.
 
-Training adds only +2 to +5 over zero-shot, within the ±4 seed noise. The remaining errors are hard-tier reasoning: temporal_numeric (8–12 of 15 wrong), judge_hard (5–6 of 17), and long_policy score questions (both always wrong). These are near misses: the correct answer is the model's second choice in 23 of 30 errors.
+Training adds only +2 to +5 over zero-shot, within the ±4 seed noise. The remaining errors are hard-tier reasoning: temporal_numeric (8–12 of 15 wrong), judge_hard (5–6 of 17), and long_policy score questions (both always wrong). Correction (2026-11-24 20:xx): 'second choice in 23 of 30' counted two-option items, where rank 2 is automatic. Over 3+-option errors pooled across runs, the correct option is rank 2 in 56%, rank 3 in 27% and rank 4+ in 18%.
 
 ## In flight (2026-11-24)
 - Six Phase 2 variants re-run with full-length states (r-*), about 2 h.
@@ -69,3 +69,26 @@ User: JevBench is not improving; h2 distill round killed at step ~400/1893 (afte
 | 6 | 777 | 771 | 184 / 183 |
 Extra passes at inference hurt: the adapter is tied to the pass count it was trained at. Option 2 launched: E pointer trained at 4 passes, seeds 0-2 (h5-e-p4-s*), then soup.
 Option 4 (computed date/amount hints) being built by hints-agent (local, no Modal).
+
+## 2026-11-24 19:5x — option 2/4 results; user stopped all training
+- E pointer trained at 4 passes, seeds 0-2: dev 791/786/786, hard-dev 915/884/867, Jev 194/199/197 (tta2 197/197/198). Seed means tie the 3-pass recipe (dev 788 vs 788, Jev ~197 vs ~196).
+- E + computed hints, seed 0: dev 786, hard-dev 909 (temporal_numeric 140/300 vs ~127), Jev 192/194. Only ~3% of training rows carried a hints block.
+- soup-e-p4-3 export was stopped mid-run by the user's kill (no result). Spend $612 of $800.
+
+## 2026-11-24 20:xx — diagnosis: why training on Inkling did not move JevBench
+Analysis from results.jsonl probabilities only (no item text). Scripts: scratchpad why/{items,noise,flip,shape}.py.
+1. **Training changes calibration, not answers.** Hard tier: zero-shot 81/111, mean over 15 trained runs 80.1. Original tier 67 -> 68.8, easy 48 -> 48.
+   Per-item margin correlation zero-shot vs trained r = 0.84 (0.84 on hard). Zero-shot-wrong items fixed by >=80% of runs: 3; broken: 2.
+   Items zero-shot got wrong by margin < -0.1 are right in only 7-22% of trained runs.
+2. **Errors are shared across every Inkling run.** Probability-average of 15 runs = 197; of the 3 E seeds = 199. 16 items wrong in all 15 runs,
+   168 right in all; 47 flip. Same-recipe seeds disagree on 23-29 items; that is training-seed noise, not inference: the soup scored twice
+   (export --verify vs loop_sweep p3) is bit-identical on Jev, dev and hard-dev.
+3. **The selectors measure something else.** Training moved dev 722 -> ~788 and hard-dev 794 -> ~880 while the Jev hard tier stayed flat.
+   (Across trained runs Jev spans 192-199, inside seed noise, so no run-level correlation can be read.) Errors do not depend on prompt length or option count.
+4. **Torso comparison (JevBench v1.4.2 leaderboard, public 231, other harnesses):** frozen Gemma-4-12B-it (Cygnet) 203, frozen Qwen3.8-Flash-Next 207,
+   frozen Qwen3.8-27B 199-201, Qwen3.6-35B-A3B 188-207. Inkling zero-shot 196 is in the pack, below the best frozen torsos by 7-11.
+5. **Strands v2 recipe (repo configs, read 2026-11-24):** gemma-4-26B-A4B-it (instruct), LoRA r64 + r8 per expert, 1 epoch, lr 1e-4, CE only,
+   3-seed weight average + one temperature, single pass, no TTA. That is our recipe. The difference is data: 17.48M rows / 8.87B tokens,
+   72% LLM-written from task specs (writer not named), vs our 30k rows (~580x). Self-reported 26B-A4B 92.6 (~214), E2B 87.4 (~202).
+Conclusion: at our data scale the score is the torso's zero-shot score + ~2. Inkling is a mid-pack zero-shot torso and an expensive one to train
+(looped layers; 30k rows = 2.3 h / ~$14 on B200), which makes the data-scale route that lifted Strands costly. Distillation (h2) was never measured.

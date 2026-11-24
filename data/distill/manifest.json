@@ -729,10 +729,7 @@
  ],
  "cost_usd": {
   "task_cap_usd": 150,
-  "billed_usd_through_14:00_UTC": 87.06,
-  "estimated_unbilled_usd_14:00-14:35_UTC": 17.4,
-  "estimated_total_usd": 104.5,
-  "basis": "Modal hourly billing rows of app 'inkling-distill' (complete hours) + wall time x $17.1/h (2x B300 $14.20 + 256 GiB RAM + 16 CPU, verified against the 11:00 UTC bill) for the last partial hour",
+  "basis": "Modal hourly billing rows of app 'inkling-distill' (all hours posted; app stopped 14:35 UTC)",
   "per_run_wall_min": {
    "download+probes": "~$0.3 billed",
    "pilot1": 15.5,
@@ -743,7 +740,15 @@
   "llm_tokens_usd": 0.0,
   "workspace_compute_at_start": 277.72,
   "global_stop": 803.65,
-  "volume_storage_note": "volume inkling-distill holds the 510 GB weights + logs (~$46/month at $0.09/GB-month; not compute, not deleted)"
+  "volume_storage_note": "volume inkling-distill holds the 510 GB weights + logs (~$46/month at $0.09/GB-month; not compute, not deleted)",
+  "total_usd_billed": 104.84,
+  "billed_by_utc_hour": {
+   "10:00": 0.3,
+   "11:00": 8.36,
+   "12:00": 37.78,
+   "13:00": 40.61,
+   "14:00": 17.78
+  }
  },
  "limits": {
   "state_tokens": 5800,

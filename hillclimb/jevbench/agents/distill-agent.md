@@ -51,3 +51,4 @@ Descriptions only, paraphrased: jevbench/README.md, jevbench/IMPLEMENTATION.md, 
   - 95 rows echo an example phrase from my author prompt (key approve_with_conditions 77, "approve the claim in full" 24). Real places/products appear in a minority of states (England 63, Wales 39, London 30, Python 97, PostgreSQL 58); single mentions of real companies. long_policy states 1,402-3,758 words (median 2,144; 68 rows < 1,500).
   - combined call log uploaded to the volume at distill/calls.jsonl (plus per-run copies under runs/).
 - Spend: billed to inkling-distill through 14:00 UTC $87.06; last partial hour estimated $17.4 -> **total ~$104.5 of $150**. Workspace compute is now ~$497 (other jobs included), far from the $803.65 stop.
+- 12:01 final bill for app inkling-distill: **$104.84** (hours 10-14 UTC: 0.30 / 8.36 / 37.78 / 40.61 / 17.78). All apps stopped; the volume inkling-distill (510 GB weights + logs) is kept.

@@ -59,3 +59,13 @@ Paired vs r-e-pure: dev +17, p=0.057 -> keep. Gains on selection; JevBench flat 
 
 ## 2026-11-24 17:0x — user stopped the hillclimb
 User: JevBench is not improving; h2 distill round killed at step ~400/1893 (after one preemption). No result. Best: soup-e-pure-3 (Jev 198/199).
+
+## 2026-11-24 18:0x — option 1: inference-only loop-pass sweep on the soup (no retraining)
+| passes | dev | hard-dev | Jev plain / tta2 |
+|---|---|---|---|
+| 3 | 804 | 894 | 198 / 199 |
+| 4 | 749 | 738 | 178 / 183 |
+| 5 | 720 | 608 | 167 / 172 |
+| 6 | 777 | 771 | 184 / 183 |
+Extra passes at inference hurt: the adapter is tied to the pass count it was trained at. Option 2 launched: E pointer trained at 4 passes, seeds 0-2 (h5-e-p4-s*), then soup.
+Option 4 (computed date/amount hints) being built by hints-agent (local, no Modal).

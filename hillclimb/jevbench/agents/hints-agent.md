@@ -38,17 +38,21 @@ core lines (priority ≤ 2) may use up to 1.5x that.
   run in date order. An open-ended row such as `(current)` gets its break from the previous row.
 - **Shifts**: a date with two clock times (table cells or a `09:00-17:30` range) gives the duration with overnight wrap, the
   rest since the previous shift ended (including a `... ended <datetime>` line before the roster), and per-ISO-week totals by
-  start week. It also gives the longest shift-free stretch inside the Mon 00:00 to Sun 24:00 window.
+  start week. It also gives the longest shift-free stretch inside the Mon 00:00 to Sun 24:00 window; an earlier shift that
+  ends inside the week bounds that window.
 - **Times**: each datetime with a known offset is converted to UTC and to the offsets the rules state on date-free lines
   (`office time at UTC+08:00`, `home time zone, UTC+13:00`). An offset is known when it is written next to the datetime, comes
   from a named zone the text defines (`- Valvale: UTC+04:30`, `Norholm time is UTC+03:00`), or is the only offset on that line.
-- **Anniversaries**: start, birth or join dates from tables, plus N years, for the N-year and age figures the text uses. A
-  29 Feb start shows both conventions. When the question names a row (person, ID), only that row is used.
+- **Anniversaries**: start, birth or join dates from tables (dates without a clock time, so incident logs are skipped), plus
+  N years, for the N-year and age figures the text uses. A 29 Feb start shows both conventions. When the question names a row
+  (person, ID), only that row is used.
 - **Conversions**: quantities converted with the text's own `1 X = F Y` statements (in→mm, lb→kg, SEK→CHF), unrounded, and
   `L x W x H` products (converted as a whole).
-- **Totals**: the sum of a bullet list whose every item has exactly one amount in one currency (e.g. "Payments received:").
-  I deliberately skip table-column sums: in the ledgers I looked at, the whole-column total mixes in rejected rows and other
-  members, so it is the distractor quantity.
+- **Totals**: the sum of a *dated* bullet list. Every item must start with a date and carry exactly one amount, all in one
+  currency, with no quantity (`7 x USD 36.21`), as in "Payments received:" or "Earlier purchases:". I deliberately skip
+  table-column sums and ID-led lists (orders, card transactions, items in a response): their whole-list total mixes in
+  rejected or declined rows and other members, so it is the distractor quantity. The cost is that currency sums are barely
+  covered (Totals in 9/300 harddev temporal rows).
 - Ranking when over budget: question dates and rows or lines the question names come first, then core facts, then option dates
   and times. Remaining dates go last, ranked by their own position: a date on a line that names the question's IDs or names
   comes first, then dates closest to the question or option dates, then dates later in the document.
@@ -81,6 +85,15 @@ spans, unit conversions, list sums, weekdays and business-day indices. I found n
 - The budget dropped the decisive date: complaint receipt date, T6 of a card log, SEK conversions. Fixed by the priority and
   ranking rules above and by the 1.5x allowance for priority ≤ 2.
 - `(current)` was used as a row label.
+- Second pass, after review: (a) bullet-list totals summed unit prices in `Items: 7 x USD 36.21` lists (wrong quantity) and
+  whole order or transaction logs (distractors), so totals are now limited to dated lists without quantities; (b) long_policy
+  incident logs (`Start` column with clock times) plus record-retention boilerplate ("kept for 11 years") produced
+  meaningless `+11 y` anniversaries in 8/375 rows, and these are now gone; (c) the week's free time ignored a previous shift
+  ending after Monday 00:00 (0 rows affected in synth/harddev, fixed and tested); (d) anniversaries now rank ahead of option
+  dates, so the three tenure rows that lost them to the budget have them again.
+- Section counts outside temporal_numeric (harddev): long_policy Dates 334/375, Spans 78, Shifts 27 (timesheets in on-call
+  policies), Conversions 27; multi_hop Dates 216/225, Spans 87 (absence/delegation periods), Times 19. Every multi_hop span I
+  read was a correct period from a table.
 
 On the free parser check (a written weekday must match the parsed date), every weekday-prefixed date in harddev agrees.
 Example (harddev temporal_numeric/68, complaint reply deadline): the block shows receipt `2026-01-23 18:17 UTC+11:00 = 15:17 UTC+08:00`
@@ -104,6 +117,8 @@ Run with `HF_HUB_OFFLINE=1 uv run --group gpu --group dev pytest tests/test_hint
 - The block applies no rules. `bN` ignores holidays (they appear in the Dates line with their weekday), the SLA clock is not
   converted to business hours, durations are gross (breaks not deducted), and nothing is filtered by status or member.
 - Long policies often fill the 250-token target, so older or less related dates are dropped.
+- `dN` counts from the earliest date in the row, not signed from the question date as the brief sketched. Only 29/300
+  temporal rows have a date in the question, so one scale for every row was simpler; question dates are tagged instead.
 - Day numbers get large when a row spans decades (dates of birth). They are correct but of little use; spans give y/m/d instead.
 - Named zones need an explicit `Name: UTC±hh:mm` line, `X time is UTC±hh:mm`, or a table row. Phrases such as `recipient
   time` without an offset are not resolved.

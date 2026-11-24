@@ -12323,7 +12323,18 @@ def main(argv=None):
     ap.add_argument("--show", type=int, default=2)
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--validate-only", action="store_true")
+    ap.add_argument("--seed", type=int, default=None, help="held-out builds: a different seed (default 20261124)")
+    ap.add_argument("--rows", type=int, default=None, help="total rows (default 30,000)")
+    ap.add_argument("--out-dir", default=None, help="output dir (default data/synth)")
+    ap.add_argument("--exclude", default=None, help="jsonl whose states must not reappear (held-out vs train)")
     args = ap.parse_args(argv)
+    global SEED, N_ROWS, OUT_DIR
+    if args.seed is not None:
+        SEED = args.seed
+    if args.rows is not None:
+        N_ROWS = args.rows
+    if args.out_dir:
+        OUT_DIR = Path(args.out_dir)
     if args.smoke:
         smoke(args.smoke, args.n, args.show, args.only, args.tokenizer, args.probe)
         return
@@ -12337,6 +12348,10 @@ def main(argv=None):
     template_check(gate)
     qs = quotas()
     rows, info, seen, probes = [], {}, set(), {}
+    if args.exclude:
+        for line in open(args.exclude):
+            seen.add(_state_key(json.loads(line)))
+        print(f"excluding {len(seen)} states from {args.exclude}", flush=True)
     for fam, subq in qs.items():
         fam_rows, fam_info = [], {"subgens": {}}
         for name, q in subq.items():
@@ -12372,8 +12387,9 @@ def main(argv=None):
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     check = validate(rows, gate, tok)
     from inkling.common import load_rows
-    assert len(load_rows("synth")) == len(rows)
-    check["inkling_load_rows_synth"] = len(rows)
+    if OUT_DIR.resolve() == (ROOT / "data" / "synth").resolve():
+        assert len(load_rows("synth")) == len(rows)
+        check["inkling_load_rows_synth"] = len(rows)
     write_manifest(rows, info, probes, check, tok, gate)
     print(json.dumps({"rows": len(rows), "by_qtype": dict(Counter(r["qtype"] for r in rows)),
                       "seconds": round(time.time() - t0, 1)}))

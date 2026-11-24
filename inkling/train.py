@@ -52,6 +52,16 @@ def attach_lora(model, rank: int, experts: bool):
     return pm
 
 
+def family_acc(rows, preds, temps) -> dict:
+    fam = {r["id"]: r.get("family") or "?" for r in rows}
+    by = {}
+    for p in preds:
+        perm, z = p["logits_by_order"][0]
+        pr = C.canon(C.softmax_t(np.asarray(z), temps.get(p["qtype"], 1.0)), perm)
+        by.setdefault(fam.get(p["id"], "?"), []).append(int(np.argmax(pr)) == p["label"])
+    return {f: f"{sum(v)}/{len(v)}" for f, v in sorted(by.items())}
+
+
 def evaluate(pm, tok, variant, codes, rows, orders, bs):
     pm.eval()
     preds = C.predict(pm, tok, rows, codes, variant.score, orders=orders, batch_size=bs,
@@ -76,6 +86,7 @@ def main(argv=None):
     ap.add_argument("--micro", type=int, default=16, help="rows per forward")
     ap.add_argument("--max-tokens", type=int, default=16000, help="token budget per micro-batch (rows x padded len)")
     ap.add_argument("--dev-n", type=int, default=1000)
+    ap.add_argument("--harddev-n", type=int, default=1500, help="held-out hard-family rows scored for selection (0 = skip)")
     ap.add_argument("--eval-every", type=int, default=0, help="steps; 0 = only at end")
     ap.add_argument("--loop-passes", type=int, default=None)
     ap.add_argument("--zero-shot", action="store_true", help="no training: evaluate the variant as built")
@@ -175,6 +186,8 @@ def main(argv=None):
     # ---- evaluation: dev (temps) -> JevBench public via the stock harness
     dpreds = evaluate(pm, tok, variant, codes, dev, ("identity", "reversed"), 8)
     temps = C.fit_temps([{**p, "logits_by_order": p["logits_by_order"][:1]} for p in dpreds])
+    hd = C.load_rows("harddev")[: a.harddev_n] if a.harddev_n else []
+    hpreds = evaluate(pm, tok, variant, codes, hd, ("identity",), 8) if hd else []
     t_j = time.time()
     jpreds = evaluate(pm, tok, variant, codes, jev, ("identity", "reversed"), 8)
     jev_s_per_item = (time.time() - t_j) / (2 * len(jev))
@@ -184,6 +197,8 @@ def main(argv=None):
         "variant": a.variant, "args": vars(a), "train_rows": len(rows), "temps": temps,
         "dev_plain": C.metrics([{**p, "logits_by_order": p["logits_by_order"][:1]} for p in dpreds], temps),
         "dev_tta2": C.metrics(dpreds, temps),
+        "harddev_plain": C.metrics(hpreds, temps) if hpreds else None,
+        "harddev_by_family": family_acc(hd, hpreds, temps) if hpreds else None,
         "jev_plain": C.metrics(plain, temps), "jev_tta2": C.metrics(jpreds, temps),
         "jev_official_plain": J.official_score(jev, plain, temps, a.out, name + "-plain"),
         "jev_official_tta2": J.official_score(jev, jpreds, temps, a.out, name + "-tta2", port=8898),
@@ -192,9 +207,10 @@ def main(argv=None):
     }
     json.dump(rep, open(os.path.join(a.out, "metrics.json"), "w"), indent=1, default=str)
     with open(os.path.join(a.out, "preds.json"), "w") as f:
-        json.dump({"dev": [{**p, "logits_by_order": [(pp, z.tolist()) for pp, z in p["logits_by_order"]]} for p in dpreds],
+        json.dump({"harddev": [{**p, "logits_by_order": [(pp, z.tolist()) for pp, z in p["logits_by_order"]]} for p in hpreds],
+                   "dev": [{**p, "logits_by_order": [(pp, z.tolist()) for pp, z in p["logits_by_order"]]} for p in dpreds],
                    "jev": [{**p, "logits_by_order": [(pp, z.tolist()) for pp, z in p["logits_by_order"]]} for p in jpreds]}, f)
-    print("RESULT", json.dumps({k: rep[k] for k in ("dev_plain", "jev_official_plain", "jev_official_tta2", "temps", "wall_h")}, default=str))
+    print("RESULT", json.dumps({k: rep[k] for k in ("dev_plain", "harddev_plain", "jev_official_plain", "jev_official_tta2", "temps", "wall_h")}, default=str))
 
 
 if __name__ == "__main__":

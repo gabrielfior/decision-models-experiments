@@ -17,3 +17,5 @@ runs/
 .claude/worktrees/
 data/open/train.jsonl
 data/synth/train.jsonl
+data/harddev/train.jsonl
+data/distill/*.jsonl

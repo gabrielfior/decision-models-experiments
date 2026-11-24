@@ -165,8 +165,11 @@ def load_rows(split: str) -> list[dict]:
     'open' = openly licensed extra rows (data/open/train.jsonl, same row layout)."""
     if split == "train9k9":
         return P.load_split("train") + P.load_split("heldout")
-    if split in ("open", "synth"):
-        p = (OPEN_DATA if split == "open" else SYNTH_DATA) / "train.jsonl"
+    if split in ("open", "synth", "harddev", "distill", "distill_dev"):
+        p = {"open": OPEN_DATA / "train.jsonl", "synth": SYNTH_DATA / "train.jsonl",
+             "harddev": ROOT / "data" / "harddev" / "train.jsonl",   # held-out synthetic rows (seed 20261125), selection only
+             "distill": ROOT / "data" / "distill" / "train.jsonl",   # DeepSeek-written, teacher-labelled rows
+             "distill_dev": ROOT / "data" / "distill" / "dev.jsonl"}[split]
         return [json.loads(l) for l in open(p)] if p.exists() else []
     return P.load_split(split)
 

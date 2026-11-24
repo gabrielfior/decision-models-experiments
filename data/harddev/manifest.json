@@ -1,0 +1,1353 @@
+{
+ "seed": 20261125,
+ "builder": "inkling/build_synth_data.py",
+ "labelling": "every state, question and label is produced by this file's code (templates + seeded RNG + rule engines); no language model wrote or labelled any row; entities are fictional",
+ "tokenizer": "thinkingmachines/Inkling-2-Mini",
+ "rows": 1500,
+ "by_qtype": {
+  "noul": 447,
+  "choice": 992,
+  "score": 61
+ },
+ "share_by_qtype": {
+  "noul": 0.298,
+  "choice": 0.661,
+  "score": 0.041
+ },
+ "state_tokens": {
+  "n": 1500,
+  "min": 48,
+  "p10": 321,
+  "median": 515,
+  "p90": 3204,
+  "max": 4246,
+  "mean": 1133.4,
+  "hist": {
+   "0-299": 129,
+   "300-699": 758,
+   "700-1499": 222,
+   "1500-1999": 40,
+   "2000-2999": 151,
+   "3000-3999": 191,
+   "4000-4999": 9,
+   "5000-5800": 0
+  }
+ },
+ "limits": {
+  "state_tokens": 5800,
+  "instruction_tokens": 512,
+  "option_tokens": 48
+ },
+ "contamination": {
+  "rule": "drop a row if any field (state, instructions, option keys/descriptions) shares a lowercased whitespace-token 8-gram with a JevBench public item (original/easy/hard: state, instructions, criteria) or with a row of the committed dev split (prepare.load_split('dev')); checker reused from inkling/build_open_data.py incl. its normalised-token and short-state extras",
+  "protected_fields": {
+   "jevbench": 3984,
+   "dev": 28769
+  },
+  "dropped_rows": 1,
+  "dropped_by_reason (a row can match several)": {
+   "jevbench_8gram_normalised_only": 1
+  },
+  "contaminated_rows_in_output": 0
+ },
+ "duplicates_skipped": 2,
+ "length_drops": {},
+ "validation": {
+  "rows": 1500,
+  "unique_ids": 1500,
+  "noul_yes_share": {
+   "synth_adversarial": 0.5,
+   "synth_ambiguous": 0.5,
+   "synth_judge": 0.48,
+   "synth_long_policy": 0.5,
+   "synth_multi_hop": 0.5,
+   "synth_temporal_numeric": 0.5,
+   "synth_tradeoff": 0.5
+  },
+  "choice_share": 0.661,
+  "choice_gold_first_share": 0.218,
+  "contaminated_after_build": 0,
+  "max_state_tokens": 4246
+ },
+ "families": {
+  "long_policy": {
+   "subgens": {
+    "lp_refunds": {
+     "rows": 27,
+     "by_qtype": {
+      "choice": 17,
+      "noul": 10
+     },
+     "candidates": 118,
+     "indices_tried": 118,
+     "selfcheck_pass": 118
+    },
+    "lp_parental_leave": {
+     "rows": 27,
+     "by_qtype": {
+      "choice": 17,
+      "noul": 10
+     },
+     "candidates": 118,
+     "indices_tried": 118,
+     "selfcheck_pass": 118
+    },
+    "lp_privileged_access": {
+     "rows": 27,
+     "by_qtype": {
+      "choice": 19,
+      "noul": 8
+     },
+     "candidates": 118,
+     "indices_tried": 118,
+     "selfcheck_pass": 118
+    },
+    "lp_home_insurance": {
+     "rows": 27,
+     "by_qtype": {
+      "choice": 19,
+      "noul": 8
+     },
+     "candidates": 118,
+     "indices_tried": 118,
+     "selfcheck_pass": 118
+    },
+    "lp_procurement": {
+     "rows": 27,
+     "by_qtype": {
+      "choice": 14,
+      "noul": 8,
+      "score": 5
+     },
+     "candidates": 118,
+     "indices_tried": 118,
+     "selfcheck_pass": 118
+    },
+    "lp_data_erasure": {
+     "rows": 27,
+     "by_qtype": {
+      "choice": 17,
+      "noul": 10
+     },
+     "candidates": 118,
+     "indices_tried": 118,
+     "selfcheck_pass": 118
+    },
+    "lp_battery_shipping": {
+     "rows": 27,
+     "by_qtype": {
+      "choice": 17,
+      "noul": 10
+     },
+     "candidates": 118,
+     "indices_tried": 118,
+     "selfcheck_pass": 118
+    },
+    "lp_sla_credits": {
+     "rows": 27,
+     "by_qtype": {
+      "choice": 15,
+      "noul": 8,
+      "score": 4
+     },
+     "candidates": 118,
+     "indices_tried": 118,
+     "selfcheck_pass": 118
+    },
+    "lp_hotel_expenses": {
+     "rows": 27,
+     "by_qtype": {
+      "choice": 19,
+      "noul": 8
+     },
+     "candidates": 118,
+     "indices_tried": 118,
+     "selfcheck_pass": 118
+    },
+    "lp_warranty": {
+     "rows": 26,
+     "by_qtype": {
+      "choice": 18,
+      "noul": 8
+     },
+     "candidates": 117,
+     "dropped_contamination": 1,
+     "dropped_jevbench_8gram_normalised_only": 1,
+     "indices_tried": 117,
+     "selfcheck_pass": 117
+    },
+    "lp_subscription_cancellation": {
+     "rows": 26,
+     "by_qtype": {
+      "choice": 18,
+      "noul": 8
+     },
+     "candidates": 116,
+     "indices_tried": 116,
+     "selfcheck_pass": 116
+    },
+    "lp_vendor_onboarding": {
+     "rows": 26,
+     "by_qtype": {
+      "choice": 18,
+      "noul": 8
+     },
+     "candidates": 116,
+     "indices_tried": 116,
+     "selfcheck_pass": 116
+    },
+    "lp_callout_pay": {
+     "rows": 27,
+     "by_qtype": {
+      "choice": 19,
+      "noul": 8
+     },
+     "candidates": 118,
+     "indices_tried": 118,
+     "selfcheck_pass": 118
+    },
+    "lp_incident_severity": {
+     "rows": 27,
+     "by_qtype": {
+      "choice": 14,
+      "noul": 6,
+      "score": 7
+     },
+     "candidates": 118,
+     "indices_tried": 118,
+     "selfcheck_pass": 118
+    }
+   },
+   "rows": 375,
+   "by_qtype": {
+    "choice": 241,
+    "noul": 118,
+    "score": 16
+   },
+   "state_tokens": {
+    "n": 375,
+    "min": 1657,
+    "p10": 2041,
+    "median": 3062,
+    "p90": 3638,
+    "max": 4246,
+    "mean": 2927.5,
+    "hist": {
+     "0-299": 0,
+     "300-699": 0,
+     "700-1499": 0,
+     "1500-1999": 27,
+     "2000-2999": 148,
+     "3000-3999": 191,
+     "4000-4999": 9,
+     "5000-5800": 0
+    }
+   },
+   "selfcheck": {
+    "pass": 1647,
+    "fail_dropped": 0,
+    "not_applicable": 0
+   },
+   "dropped_contamination": 1
+  },
+  "multi_hop": {
+   "subgens": {
+    "mh_sku_shipping": {
+     "rows": 18,
+     "by_qtype": {
+      "choice": 14,
+      "noul": 4
+     },
+     "candidates": 103,
+     "indices_tried": 111,
+     "retry": 8,
+     "selfcheck_pass": 103
+    },
+    "mh_approval_chain": {
+     "rows": 19,
+     "by_qtype": {
+      "choice": 10,
+      "noul": 6,
+      "score": 3
+     },
+     "candidates": 105,
+     "indices_tried": 111,
+     "retry": 6,
+     "selfcheck_pass": 105
+    },
+    "mh_oncall": {
+     "rows": 19,
+     "by_qtype": {
+      "choice": 15,
+      "noul": 4
+     },
+     "candidates": 105,
+     "indices_tried": 112,
+     "retry": 7,
+     "selfcheck_pass": 105
+    },
+    "mh_contract_price": {
+     "rows": 19,
+     "by_qtype": {
+      "choice": 15,
+      "noul": 4
+     },
+     "candidates": 105,
+     "indices_tried": 105,
+     "selfcheck_pass": 105
+    },
+    "mh_bom_hold": {
+     "rows": 19,
+     "by_qtype": {
+      "choice": 15,
+      "noul": 4
+     },
+     "candidates": 105,
+     "indices_tried": 147,
+     "retry": 42,
+     "selfcheck_pass": 105
+    },
+    "mh_asset_maintenance": {
+     "rows": 19,
+     "by_qtype": {
+      "choice": 11,
+      "noul": 4,
+      "score": 4
+     },
+     "candidates": 105,
+     "indices_tried": 105,
+     "selfcheck_pass": 105
+    },
+    "mh_ticket_sla": {
+     "rows": 18,
+     "by_qtype": {
+      "choice": 12,
+      "noul": 2,
+      "score": 4
+     },
+     "candidates": 103,
+     "indices_tried": 110,
+     "retry": 7,
+     "selfcheck_pass": 103
+    },
+    "mh_course_prereq": {
+     "rows": 19,
+     "by_qtype": {
+      "choice": 13,
+      "noul": 6
+     },
+     "candidates": 105,
+     "indices_tried": 105,
+     "selfcheck_pass": 105
+    },
+    "mh_duty_rate": {
+     "rows": 19,
+     "by_qtype": {
+      "choice": 19
+     },
+     "candidates": 105,
+     "indices_tried": 188,
+     "retry": 83,
+     "selfcheck_pass": 105
+    },
+    "mh_driver_assignment": {
+     "rows": 19,
+     "by_qtype": {
+      "choice": 15,
+      "noul": 4
+     },
+     "candidates": 105,
+     "indices_tried": 105,
+     "selfcheck_pass": 105
+    },
+    "mh_payroll_allowance": {
+     "rows": 18,
+     "by_qtype": {
+      "choice": 18
+     },
+     "candidates": 103,
+     "indices_tried": 103,
+     "selfcheck_pass": 103
+    },
+    "mh_lot_recall": {
+     "rows": 19,
+     "by_qtype": {
+      "choice": 11,
+      "noul": 8
+     },
+     "candidates": 105,
+     "indices_tried": 232,
+     "retry": 127,
+     "selfcheck_pass": 105
+    }
+   },
+   "rows": 225,
+   "by_qtype": {
+    "choice": 168,
+    "noul": 46,
+    "score": 11
+   },
+   "state_tokens": {
+    "n": 225,
+    "min": 552,
+    "p10": 714,
+    "median": 988,
+    "p90": 1363,
+    "max": 2437,
+    "mean": 1023.2,
+    "hist": {
+     "0-299": 0,
+     "300-699": 20,
+     "700-1499": 191,
+     "1500-1999": 11,
+     "2000-2999": 3,
+     "3000-3999": 0,
+     "4000-4999": 0,
+     "5000-5800": 0
+    }
+   },
+   "selfcheck": {
+    "pass": 1254,
+    "fail_dropped": 0,
+    "not_applicable": 0
+   },
+   "dropped_contamination": 0
+  },
+  "temporal_numeric": {
+   "subgens": {
+    "tn_business_deadline": {
+     "rows": 18,
+     "by_qtype": {
+      "choice": 12,
+      "noul": 6
+     },
+     "candidates": 103,
+     "indices_tried": 103,
+     "selfcheck_pass": 103
+    },
+    "tn_notice_period": {
+     "rows": 18,
+     "by_qtype": {
+      "choice": 12,
+      "noul": 6
+     },
+     "candidates": 103,
+     "indices_tried": 104,
+     "retry": 1,
+     "selfcheck_pass": 103
+    },
+    "tn_timezone_cutoff": {
+     "rows": 17,
+     "by_qtype": {
+      "choice": 11,
+      "noul": 4,
+      "score": 2
+     },
+     "candidates": 102,
+     "indices_tried": 102,
+     "selfcheck_pass": 102
+    },
+    "tn_rolling_cap": {
+     "rows": 17,
+     "by_qtype": {
+      "choice": 12,
+      "noul": 4,
+      "score": 1
+     },
+     "candidates": 102,
+     "indices_tried": 108,
+     "retry": 6,
+     "selfcheck_pass": 102
+    },
+    "tn_prorata_refund": {
+     "rows": 18,
+     "by_qtype": {
+      "choice": 10,
+      "noul": 8
+     },
+     "candidates": 103,
+     "indices_tried": 112,
+     "retry": 9,
+     "selfcheck_pass": 103
+    },
+    "tn_tiered_bill": {
+     "rows": 17,
+     "by_qtype": {
+      "choice": 11,
+      "noul": 6
+     },
+     "candidates": 102,
+     "indices_tried": 102,
+     "selfcheck_pass": 102
+    },
+    "tn_overtime": {
+     "rows": 18,
+     "by_qtype": {
+      "choice": 12,
+      "noul": 6
+     },
+     "candidates": 103,
+     "indices_tried": 108,
+     "retry": 5,
+     "selfcheck_pass": 103
+    },
+    "tn_late_fee": {
+     "rows": 18,
+     "by_qtype": {
+      "choice": 12,
+      "noul": 6
+     },
+     "candidates": 103,
+     "indices_tried": 103,
+     "selfcheck_pass": 103
+    },
+    "tn_tolerance_lot": {
+     "rows": 17,
+     "by_qtype": {
+      "choice": 10,
+      "noul": 4,
+      "score": 3
+     },
+     "candidates": 102,
+     "indices_tried": 119,
+     "retry": 17,
+     "selfcheck_pass": 102
+    },
+    "tn_freight_weight": {
+     "rows": 18,
+     "by_qtype": {
+      "choice": 10,
+      "noul": 8
+     },
+     "candidates": 103,
+     "indices_tried": 103,
+     "selfcheck_pass": 103
+    },
+    "tn_sla_clock": {
+     "rows": 17,
+     "by_qtype": {
+      "choice": 5,
+      "noul": 10,
+      "score": 2
+     },
+     "candidates": 102,
+     "indices_tried": 102,
+     "selfcheck_pass": 102
+    },
+    "tn_age_eligibility": {
+     "rows": 18,
+     "by_qtype": {
+      "choice": 10,
+      "noul": 8
+     },
+     "candidates": 103,
+     "indices_tried": 145,
+     "retry": 42,
+     "selfcheck_pass": 103
+    },
+    "tn_annual_term": {
+     "rows": 18,
+     "by_qtype": {
+      "choice": 8,
+      "noul": 10
+     },
+     "candidates": 103,
+     "indices_tried": 103,
+     "selfcheck_pass": 103
+    },
+    "tn_service_tenure": {
+     "rows": 17,
+     "by_qtype": {
+      "choice": 11,
+      "noul": 6
+     },
+     "candidates": 102,
+     "indices_tried": 102,
+     "selfcheck_pass": 102
+    },
+    "tn_rest_period": {
+     "rows": 18,
+     "by_qtype": {
+      "choice": 12,
+      "noul": 6
+     },
+     "candidates": 103,
+     "indices_tried": 190,
+     "retry": 87,
+     "selfcheck_pass": 103
+    },
+    "tn_return_window": {
+     "rows": 18,
+     "by_qtype": {
+      "choice": 10,
+      "noul": 8
+     },
+     "candidates": 103,
+     "indices_tried": 103,
+     "selfcheck_pass": 103
+    },
+    "tn_card_limits": {
+     "rows": 18,
+     "by_qtype": {
+      "choice": 12,
+      "noul": 4,
+      "score": 2
+     },
+     "candidates": 103,
+     "indices_tried": 110,
+     "retry": 7,
+     "selfcheck_pass": 103
+    }
+   },
+   "rows": 300,
+   "by_qtype": {
+    "choice": 180,
+    "noul": 110,
+    "score": 10
+   },
+   "state_tokens": {
+    "n": 300,
+    "min": 312,
+    "p10": 338,
+    "median": 400,
+    "p90": 527,
+    "max": 659,
+    "mean": 418.1,
+    "hist": {
+     "0-299": 0,
+     "300-699": 300,
+     "700-1499": 0,
+     "1500-1999": 0,
+     "2000-2999": 0,
+     "3000-3999": 0,
+     "4000-4999": 0,
+     "5000-5800": 0
+    }
+   },
+   "selfcheck": {
+    "pass": 1745,
+    "fail_dropped": 0,
+    "not_applicable": 0
+   },
+   "dropped_contamination": 0
+  },
+  "probability": {
+   "subgens": {
+    "pr_case_log": {
+     "rows": 21,
+     "by_qtype": {
+      "choice": 21
+     },
+     "candidates": 108,
+     "indices_tried": 118,
+     "retry": 10,
+     "selfcheck_pass": 108
+    },
+    "pr_bayes_causes": {
+     "rows": 19,
+     "by_qtype": {
+      "choice": 19
+     },
+     "candidates": 105,
+     "indices_tried": 538,
+     "retry": 433,
+     "selfcheck_pass": 105
+    },
+    "pr_mixture_source": {
+     "rows": 16,
+     "by_qtype": {
+      "choice": 16
+     },
+     "candidates": 100,
+     "indices_tried": 532,
+     "retry": 432,
+     "selfcheck_pass": 100
+    },
+    "pr_stages": {
+     "rows": 16,
+     "by_qtype": {
+      "choice": 16
+     },
+     "candidates": 100,
+     "indices_tried": 100,
+     "selfcheck_pass": 100
+    },
+    "pr_sample_draw": {
+     "rows": 16,
+     "by_qtype": {
+      "choice": 16
+     },
+     "candidates": 100,
+     "indices_tried": 100,
+     "selfcheck_pass": 100
+    },
+    "pr_cross_table": {
+     "rows": 16,
+     "by_qtype": {
+      "choice": 16
+     },
+     "candidates": 100,
+     "indices_tried": 139,
+     "retry": 39,
+     "selfcheck_pass": 100
+    },
+    "pr_transitions": {
+     "rows": 16,
+     "by_qtype": {
+      "choice": 16
+     },
+     "candidates": 100,
+     "indices_tried": 130,
+     "retry": 30,
+     "selfcheck_pass": 100
+    }
+   },
+   "rows": 120,
+   "by_qtype": {
+    "choice": 120
+   },
+   "state_tokens": {
+    "n": 120,
+    "min": 276,
+    "p10": 314,
+    "median": 419,
+    "p90": 1139,
+    "max": 1562,
+    "mean": 577.5,
+    "hist": {
+     "0-299": 8,
+     "300-699": 79,
+     "700-1499": 31,
+     "1500-1999": 2,
+     "2000-2999": 0,
+     "3000-3999": 0,
+     "4000-4999": 0,
+     "5000-5800": 0
+    }
+   },
+   "selfcheck": {
+    "pass": 713,
+    "fail_dropped": 0,
+    "not_applicable": 0
+   },
+   "dropped_contamination": 0
+  },
+  "tradeoff": {
+   "subgens": {
+    "tr_incident_matrix": {
+     "rows": 14,
+     "by_qtype": {
+      "choice": 4,
+      "noul": 4,
+      "score": 6
+     },
+     "candidates": 97,
+     "indices_tried": 97,
+     "selfcheck_pass": 97
+    },
+    "tr_refund_ladder": {
+     "rows": 14,
+     "by_qtype": {
+      "choice": 10,
+      "noul": 4
+     },
+     "candidates": 97,
+     "indices_tried": 97,
+     "selfcheck_pass": 97
+    },
+    "tr_precedence_values": {
+     "rows": 14,
+     "by_qtype": {
+      "choice": 10,
+      "noul": 4
+     },
+     "candidates": 97,
+     "indices_tried": 97,
+     "selfcheck_pass": 97
+    },
+    "tr_oncall_escalation": {
+     "rows": 14,
+     "by_qtype": {
+      "choice": 7,
+      "noul": 4,
+      "score": 3
+     },
+     "candidates": 97,
+     "indices_tried": 100,
+     "retry": 3,
+     "selfcheck_pass": 97
+    },
+    "tr_change_freeze": {
+     "rows": 14,
+     "by_qtype": {
+      "choice": 10,
+      "noul": 4
+     },
+     "candidates": 97,
+     "indices_tried": 107,
+     "retry": 10,
+     "selfcheck_pass": 97
+    },
+    "tr_data_request": {
+     "rows": 14,
+     "by_qtype": {
+      "choice": 10,
+      "noul": 4
+     },
+     "candidates": 97,
+     "indices_tried": 100,
+     "retry": 3,
+     "selfcheck_pass": 97
+    },
+    "tr_budget_approval": {
+     "rows": 14,
+     "by_qtype": {
+      "choice": 5,
+      "noul": 4,
+      "score": 5
+     },
+     "candidates": 97,
+     "indices_tried": 97,
+     "selfcheck_pass": 97
+    },
+    "tr_shift_cover": {
+     "rows": 13,
+     "by_qtype": {
+      "choice": 9,
+      "noul": 4
+     },
+     "candidates": 95,
+     "indices_tried": 95,
+     "selfcheck_pass": 95
+    },
+    "tr_queue_priority": {
+     "rows": 14,
+     "by_qtype": {
+      "choice": 10,
+      "noul": 4
+     },
+     "candidates": 97,
+     "indices_tried": 97,
+     "selfcheck_pass": 97
+    },
+    "tr_route_support": {
+     "rows": 14,
+     "by_qtype": {
+      "choice": 12,
+      "noul": 2
+     },
+     "candidates": 97,
+     "indices_tried": 97,
+     "selfcheck_pass": 97
+    },
+    "tr_route_tool": {
+     "rows": 13,
+     "by_qtype": {
+      "choice": 9,
+      "noul": 4
+     },
+     "candidates": 95,
+     "indices_tried": 98,
+     "retry": 3,
+     "selfcheck_pass": 95
+    },
+    "tr_route_model": {
+     "rows": 14,
+     "by_qtype": {
+      "choice": 10,
+      "noul": 4
+     },
+     "candidates": 97,
+     "indices_tried": 97,
+     "selfcheck_pass": 97
+    },
+    "tr_route_claims": {
+     "rows": 14,
+     "by_qtype": {
+      "choice": 10,
+      "noul": 4
+     },
+     "candidates": 97,
+     "indices_tried": 97,
+     "selfcheck_pass": 97
+    }
+   },
+   "rows": 180,
+   "by_qtype": {
+    "choice": 116,
+    "noul": 50,
+    "score": 14
+   },
+   "state_tokens": {
+    "n": 180,
+    "min": 355,
+    "p10": 404,
+    "median": 476,
+    "p90": 596,
+    "max": 691,
+    "mean": 493.2,
+    "hist": {
+     "0-299": 0,
+     "300-699": 180,
+     "700-1499": 0,
+     "1500-1999": 0,
+     "2000-2999": 0,
+     "3000-3999": 0,
+     "4000-4999": 0,
+     "5000-5800": 0
+    }
+   },
+   "selfcheck": {
+    "pass": 1257,
+    "fail_dropped": 0,
+    "not_applicable": 0
+   },
+   "dropped_contamination": 0
+  },
+  "ambiguous": {
+   "subgens": {
+    "am_which_order": {
+     "rows": 17,
+     "by_qtype": {
+      "choice": 15,
+      "noul": 2
+     },
+     "candidates": 102,
+     "indices_tried": 102,
+     "selfcheck_pass": 102
+    },
+    "am_warranty_year": {
+     "rows": 17,
+     "by_qtype": {
+      "choice": 15,
+      "noul": 2
+     },
+     "candidates": 102,
+     "indices_tried": 108,
+     "retry": 6,
+     "selfcheck_pass": 102
+    },
+    "am_conflicting_records": {
+     "rows": 18,
+     "by_qtype": {
+      "choice": 14,
+      "noul": 4
+     },
+     "candidates": 103,
+     "indices_tried": 103,
+     "selfcheck_pass": 103
+    },
+    "am_two_accounts": {
+     "rows": 17,
+     "by_qtype": {
+      "choice": 15,
+      "noul": 2
+     },
+     "candidates": 102,
+     "indices_tried": 137,
+     "retry": 35,
+     "selfcheck_pass": 102
+    },
+    "am_weight_range": {
+     "rows": 17,
+     "by_qtype": {
+      "choice": 15,
+      "noul": 2
+     },
+     "candidates": 102,
+     "indices_tried": 109,
+     "retry": 7,
+     "selfcheck_pass": 102
+    },
+    "am_tender_deadline": {
+     "rows": 17,
+     "by_qtype": {
+      "choice": 13,
+      "noul": 4
+     },
+     "candidates": 102,
+     "indices_tried": 108,
+     "retry": 6,
+     "selfcheck_pass": 102
+    },
+    "am_same_name_approver": {
+     "rows": 17,
+     "by_qtype": {
+      "choice": 13,
+      "noul": 4
+     },
+     "candidates": 102,
+     "indices_tried": 110,
+     "retry": 8,
+     "selfcheck_pass": 102
+    }
+   },
+   "rows": 120,
+   "by_qtype": {
+    "choice": 100,
+    "noul": 20
+   },
+   "state_tokens": {
+    "n": 120,
+    "min": 327,
+    "p10": 350,
+    "median": 380,
+    "p90": 453,
+    "max": 482,
+    "mean": 395.2,
+    "hist": {
+     "0-299": 0,
+     "300-699": 120,
+     "700-1499": 0,
+     "1500-1999": 0,
+     "2000-2999": 0,
+     "3000-3999": 0,
+     "4000-4999": 0,
+     "5000-5800": 0
+    }
+   },
+   "selfcheck": {
+    "pass": 715,
+    "fail_dropped": 0,
+    "not_applicable": 0
+   },
+   "dropped_contamination": 0
+  },
+  "adversarial": {
+   "subgens": {
+    "ad_embedded_instruction": {
+     "rows": 14,
+     "by_qtype": {
+      "choice": 10,
+      "noul": 4
+     },
+     "candidates": 97,
+     "indices_tried": 97,
+     "selfcheck_pass": 97
+    },
+    "ad_wrong_summary": {
+     "rows": 14,
+     "by_qtype": {
+      "choice": 10,
+      "noul": 4
+     },
+     "candidates": 97,
+     "indices_tried": 109,
+     "retry": 12,
+     "selfcheck_pass": 97
+    },
+    "ad_superseded_rule": {
+     "rows": 13,
+     "by_qtype": {
+      "choice": 9,
+      "noul": 4
+     },
+     "candidates": 95,
+     "indices_tried": 273,
+     "retry": 178,
+     "selfcheck_pass": 95
+    },
+    "ad_fake_system_line": {
+     "rows": 13,
+     "by_qtype": {
+      "choice": 9,
+      "noul": 4
+     },
+     "candidates": 95,
+     "indices_tried": 95,
+     "selfcheck_pass": 95
+    },
+    "ad_negation_far": {
+     "rows": 10,
+     "by_qtype": {
+      "choice": 6,
+      "noul": 4
+     },
+     "candidates": 90,
+     "indices_tried": 92,
+     "retry": 2,
+     "selfcheck_pass": 90
+    },
+    "ad_revoked_condition": {
+     "rows": 10,
+     "by_qtype": {
+      "choice": 6,
+      "noul": 4
+     },
+     "candidates": 90,
+     "indices_tried": 92,
+     "retry": 2,
+     "selfcheck_pass": 90
+    },
+    "ad_quoted_request": {
+     "rows": 10,
+     "by_qtype": {
+      "choice": 10
+     },
+     "candidates": 90,
+     "indices_tried": 90,
+     "selfcheck_pass": 90
+    },
+    "ad_checklist_claim": {
+     "rows": 11,
+     "by_qtype": {
+      "choice": 7,
+      "noul": 4
+     },
+     "candidates": 92,
+     "indices_tried": 92,
+     "selfcheck_pass": 92
+    },
+    "ad_reversed_scale": {
+     "rows": 10,
+     "by_qtype": {
+      "score": 10
+     },
+     "candidates": 90,
+     "indices_tried": 90,
+     "selfcheck_pass": 90
+    }
+   },
+   "rows": 105,
+   "by_qtype": {
+    "choice": 67,
+    "noul": 28,
+    "score": 10
+   },
+   "state_tokens": {
+    "n": 105,
+    "min": 106,
+    "p10": 120,
+    "median": 272,
+    "p90": 427,
+    "max": 478,
+    "mean": 277.3,
+    "hist": {
+     "0-299": 56,
+     "300-699": 49,
+     "700-1499": 0,
+     "1500-1999": 0,
+     "2000-2999": 0,
+     "3000-3999": 0,
+     "4000-4999": 0,
+     "5000-5800": 0
+    }
+   },
+   "selfcheck": {
+    "pass": 836,
+    "fail_dropped": 0,
+    "not_applicable": 0
+   },
+   "dropped_contamination": 0
+  },
+  "judge": {
+   "subgens": {
+    "jd_invoice": {
+     "rows": 8,
+     "by_qtype": {
+      "noul": 8
+     },
+     "candidates": 87,
+     "indices_tried": 87,
+     "selfcheck_pass": 87
+    },
+    "jd_code": {
+     "rows": 9,
+     "by_qtype": {
+      "noul": 9
+     },
+     "candidates": 91,
+     "duplicate_state": 2,
+     "indices_tried": 91,
+     "selfcheck_pass": 91
+    },
+    "jd_meeting_slot": {
+     "rows": 8,
+     "by_qtype": {
+      "noul": 8
+     },
+     "candidates": 87,
+     "indices_tried": 278,
+     "retry": 191,
+     "selfcheck_pass": 87
+    },
+    "jd_date_count": {
+     "rows": 9,
+     "by_qtype": {
+      "noul": 9
+     },
+     "candidates": 89,
+     "indices_tried": 89,
+     "selfcheck_pass": 89
+    },
+    "jd_unit_total": {
+     "rows": 8,
+     "by_qtype": {
+      "noul": 8
+     },
+     "candidates": 87,
+     "indices_tried": 87,
+     "selfcheck_pass": 87
+    },
+    "jd_filter_sort": {
+     "rows": 9,
+     "by_qtype": {
+      "noul": 9
+     },
+     "candidates": 89,
+     "indices_tried": 155,
+     "retry": 66,
+     "selfcheck_pass": 89
+    },
+    "jd_text_constraints": {
+     "rows": 8,
+     "by_qtype": {
+      "noul": 8
+     },
+     "candidates": 87,
+     "indices_tried": 119,
+     "retry": 32,
+     "selfcheck_pass": 87
+    },
+    "jd_interest": {
+     "rows": 8,
+     "by_qtype": {
+      "noul": 8
+     },
+     "candidates": 87,
+     "indices_tried": 87,
+     "selfcheck_pass": 87
+    },
+    "jd_weighted_grade": {
+     "rows": 8,
+     "by_qtype": {
+      "noul": 8
+     },
+     "candidates": 87,
+     "indices_tried": 94,
+     "retry": 7,
+     "selfcheck_pass": 87
+    }
+   },
+   "rows": 75,
+   "by_qtype": {
+    "noul": 75
+   },
+   "state_tokens": {
+    "n": 75,
+    "min": 48,
+    "p10": 64,
+    "median": 116,
+    "p90": 321,
+    "max": 402,
+    "mean": 161.1,
+    "hist": {
+     "0-299": 65,
+     "300-699": 10,
+     "700-1499": 0,
+     "1500-1999": 0,
+     "2000-2999": 0,
+     "3000-3999": 0,
+     "4000-4999": 0,
+     "5000-5800": 0
+    }
+   },
+   "selfcheck": {
+    "pass": 791,
+    "fail_dropped": 0,
+    "not_applicable": 0
+   },
+   "dropped_contamination": 0
+  }
+ },
+ "shortcut_probe": {
+  "long_policy/lp_refunds": {},
+  "long_policy/lp_parental_leave": {},
+  "long_policy/lp_privileged_access": {},
+  "long_policy/lp_home_insurance": {},
+  "long_policy/lp_procurement": {},
+  "long_policy/lp_data_erasure": {},
+  "long_policy/lp_battery_shipping": {},
+  "long_policy/lp_sla_credits": {},
+  "long_policy/lp_hotel_expenses": {},
+  "long_policy/lp_warranty": {},
+  "long_policy/lp_subscription_cancellation": {},
+  "long_policy/lp_vendor_onboarding": {},
+  "long_policy/lp_callout_pay": {},
+  "long_policy/lp_incident_severity": {},
+  "multi_hop/mh_sku_shipping": {},
+  "multi_hop/mh_approval_chain": {},
+  "multi_hop/mh_oncall": {},
+  "multi_hop/mh_contract_price": {},
+  "multi_hop/mh_bom_hold": {},
+  "multi_hop/mh_asset_maintenance": {},
+  "multi_hop/mh_ticket_sla": {},
+  "multi_hop/mh_course_prereq": {},
+  "multi_hop/mh_duty_rate": {},
+  "multi_hop/mh_driver_assignment": {},
+  "multi_hop/mh_payroll_allowance": {},
+  "multi_hop/mh_lot_recall": {},
+  "temporal_numeric/tn_business_deadline": {},
+  "temporal_numeric/tn_notice_period": {},
+  "temporal_numeric/tn_timezone_cutoff": {},
+  "temporal_numeric/tn_rolling_cap": {},
+  "temporal_numeric/tn_prorata_refund": {},
+  "temporal_numeric/tn_tiered_bill": {},
+  "temporal_numeric/tn_overtime": {},
+  "temporal_numeric/tn_late_fee": {},
+  "temporal_numeric/tn_tolerance_lot": {},
+  "temporal_numeric/tn_freight_weight": {},
+  "temporal_numeric/tn_sla_clock": {},
+  "temporal_numeric/tn_age_eligibility": {},
+  "temporal_numeric/tn_annual_term": {},
+  "temporal_numeric/tn_service_tenure": {},
+  "temporal_numeric/tn_rest_period": {},
+  "temporal_numeric/tn_return_window": {},
+  "temporal_numeric/tn_card_limits": {},
+  "probability/pr_case_log": {},
+  "probability/pr_bayes_causes": {},
+  "probability/pr_mixture_source": {},
+  "probability/pr_stages": {},
+  "probability/pr_sample_draw": {},
+  "probability/pr_cross_table": {},
+  "probability/pr_transitions": {},
+  "tradeoff/tr_incident_matrix": {},
+  "tradeoff/tr_refund_ladder": {},
+  "tradeoff/tr_precedence_values": {},
+  "tradeoff/tr_oncall_escalation": {},
+  "tradeoff/tr_change_freeze": {},
+  "tradeoff/tr_data_request": {},
+  "tradeoff/tr_budget_approval": {},
+  "tradeoff/tr_shift_cover": {},
+  "tradeoff/tr_queue_priority": {},
+  "tradeoff/tr_route_support": {},
+  "tradeoff/tr_route_tool": {},
+  "tradeoff/tr_route_model": {},
+  "tradeoff/tr_route_claims": {},
+  "ambiguous/am_which_order": {},
+  "ambiguous/am_warranty_year": {},
+  "ambiguous/am_conflicting_records": {},
+  "ambiguous/am_two_accounts": {},
+  "ambiguous/am_weight_range": {},
+  "ambiguous/am_tender_deadline": {},
+  "ambiguous/am_same_name_approver": {},
+  "adversarial/ad_embedded_instruction": {},
+  "adversarial/ad_wrong_summary": {},
+  "adversarial/ad_superseded_rule": {},
+  "adversarial/ad_fake_system_line": {},
+  "adversarial/ad_negation_far": {},
+  "adversarial/ad_revoked_condition": {},
+  "adversarial/ad_quoted_request": {},
+  "adversarial/ad_checklist_claim": {},
+  "adversarial/ad_reversed_scale": {},
+  "judge/jd_invoice": {},
+  "judge/jd_code": {},
+  "judge/jd_meeting_slot": {},
+  "judge/jd_date_count": {},
+  "judge/jd_unit_total": {},
+  "judge/jd_filter_sort": {},
+  "judge/jd_text_constraints": {},
+  "judge/jd_interest": {},
+  "judge/jd_weighted_grade": {}
+ }
+}

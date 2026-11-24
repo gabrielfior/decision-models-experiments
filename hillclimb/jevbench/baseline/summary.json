@@ -1,0 +1,33 @@
+{
+ "description": "Zero-shot Inkling-2-Mini + v2 token readout, full-length states",
+ "target": "code",
+ "run": "zs-fullstate",
+ "args": {
+  "out": "/vol/runs/zs-fullstate",
+  "variant": "a_readout",
+  "seed": 0,
+  "rows": "train9k9,open",
+  "max_rows": 0,
+  "epochs": 1.0,
+  "rank": 64,
+  "no_expert_lora": false,
+  "lr": 0.0001,
+  "head_lr": 0.001,
+  "batch": 16,
+  "micro": 16,
+  "max_tokens": 16000,
+  "dev_n": 1000,
+  "eval_every": 0,
+  "loop_passes": null,
+  "zero_shot": true,
+  "save_adapter": false,
+  "time_limit_h": 20.0
+ },
+ "jev_official_plain": 196,
+ "jev_official_tta2": 196,
+ "jev_local_argmax_plain": 196,
+ "dev_plain_acc": 0.722,
+ "harddev_plain_acc": null,
+ "wall_h": 0.04539829327000512,
+ "est_cost_usd": 0.28
+}

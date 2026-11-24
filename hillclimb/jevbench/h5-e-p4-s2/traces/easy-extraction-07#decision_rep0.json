@@ -1,0 +1,1 @@
+[{"role": "user", "content": "{\"state\": \"I need the jacket in extra large (XL).\", \"instructions\": \"Which shirt size does the customer ask for?\", \"options\": [[\"L\", \"Large\"], [\"M\", \"Medium\"], [\"S\", \"Small\"], [\"XL\", \"Extra large\"]]}"}, {"role": "assistant", "content": "{\"probs\": {\"L\": 0.0003, \"M\": 0.0, \"S\": 0.0, \"XL\": 0.9996}}"}]

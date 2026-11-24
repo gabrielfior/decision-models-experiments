@@ -145,7 +145,7 @@ def main(argv=None):
 class DecisionOnlyInkling:
     """Loads an exported artefact: Inkling text decoder (no LM head) + decision head. No generate()."""
 
-    def __init__(self, path: str, device: str = "cuda"):
+    def __init__(self, path: str, device: str = "cuda", loop_passes: int | None = None):
         from safetensors.torch import load_file
         from transformers import AutoConfig, AutoTokenizer, Inkling2LoopTextModel
         meta = json.load(open(os.path.join(path, "decider.json")))
@@ -153,8 +153,8 @@ class DecisionOnlyInkling:
         self.tok = AutoTokenizer.from_pretrained(path)
         cfg = AutoConfig.from_pretrained(path)
         cfg._attn_implementation = "eager"
-        if meta.get("loop_passes"):
-            cfg.loop_num_passes = meta["loop_passes"]
+        if loop_passes or meta.get("loop_passes"):
+            cfg.loop_num_passes = loop_passes or meta["loop_passes"]   # loop_passes: inference-time override
         with torch.device("meta"):
             dec = Inkling2LoopTextModel(cfg)
         del dec.layers[meta["n_layers_kept"]:]

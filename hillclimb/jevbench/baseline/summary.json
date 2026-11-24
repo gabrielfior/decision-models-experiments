@@ -1,5 +1,5 @@
 {
- "description": "Zero-shot Inkling-2-Mini + v2 token readout, full-length states",
+ "description": "zero-shot, full-length states",
  "target": "code",
  "run": "zs-fullstate",
  "args": {
@@ -27,7 +27,17 @@
  "jev_official_tta2": 196,
  "jev_local_argmax_plain": 196,
  "dev_plain_acc": 0.722,
- "harddev_plain_acc": null,
+ "harddev_plain_acc": 0.5293333333333333,
+ "harddev_by_family": {
+  "synth_adversarial": "75/105",
+  "synth_ambiguous": "65/120",
+  "synth_judge": "45/75",
+  "synth_long_policy": "174/375",
+  "synth_multi_hop": "112/225",
+  "synth_probability": "85/120",
+  "synth_temporal_numeric": "123/300",
+  "synth_tradeoff": "115/180"
+ },
  "wall_h": 0.04539829327000512,
  "est_cost_usd": 0.28
 }

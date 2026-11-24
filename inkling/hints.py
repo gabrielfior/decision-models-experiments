@@ -476,6 +476,7 @@ def _extract(state: str, instructions: str, options: list) -> _Builder:
                 e = _at(x.date, x.time)
                 if e <= intervals[0][0] and (intervals[0][0] - e) <= dt.timedelta(days=7):
                     prev_end = e if prev_end is None else max(prev_end, e)
+        earlier_end = prev_end                          # also bounds the week's free time below
         if prev_end is not None:
             B.add(1, "shifts", f"previous shift ended {prev_end:%Y-%m-%d %H:%M}")
         for s, e in intervals:
@@ -495,19 +496,21 @@ def _extract(state: str, instructions: str, options: list) -> _Builder:
                 mon = dt.date.fromisocalendar(y, w, 1)
                 ws, we = _at(mon, (0, 0)), _at(mon + dt.timedelta(days=7), (0, 0))
                 tot = sum(int((e - s).total_seconds() // 60) for s, e in iv)
-                cur, best = ws, (0, ws, ws)
-                for s, e in intervals:                  # all shifts, clipped to the week window
+                cur = ws if earlier_end is None or not ws < earlier_end < we else earlier_end
+                best = (0, cur, cur)
+                for s, e in intervals:                  # all shifts (and an earlier end inside it), clipped to the week
                     s2, e2 = max(s, ws), min(e, we)
                     if e2 <= ws or s2 >= we:
                         continue
-                    if s2 > cur:
-                        best = max(best, (int((s2 - cur).total_seconds() // 60), cur, s2))
+                    if s2 > cur and int((s2 - cur).total_seconds() // 60) > best[0]:     # ties: the earliest stretch
+                        best = (int((s2 - cur).total_seconds() // 60), cur, s2)
                     cur = max(cur, e2)
-                if we > cur:
-                    best = max(best, (int((we - cur).total_seconds() // 60), cur, we))
+                if we > cur and int((we - cur).total_seconds() // 60) > best[0]:
+                    best = (int((we - cur).total_seconds() // 60), cur, we)
                 fr = f"{best[1]:%a %H:%M} to {best[2]:%a %H:%M}" if best[2] < we else f"{best[1]:%a %H:%M} to week end"
-                B.add(1, "weeks", f"week Mon {mon.isoformat()} 00:00 to Sun 24:00: {len(iv)} shift{'s start' if len(iv) > 1 else ' starts'} in it, "
-                      f"total {hmin(tot)}; longest shift-free stretch inside it {hmin(best[0])} ({fr})", rank=-1)
+                n_iv = f"{len(iv)} shifts start" if len(iv) > 1 else "1 shift starts"
+                B.add(1, "weeks", f"week Mon {mon.isoformat()} 00:00 to Sun 24:00: {n_iv} in it, total {hmin(tot)}; "
+                      f"longest shift-free stretch inside it {hmin(best[0])} ({fr})", rank=-1)
 
     # ---- times with known UTC offsets
     names = named_offsets(state, tabs)
@@ -569,7 +572,7 @@ def _extract(state: str, instructions: str, options: list) -> _Builder:
                     if not xs:
                         continue
                     h = t["header"][k] if k < len(t["header"]) else ""
-                    if re.search(r"start|begin|birth|born|join|hire|commenc|employ", h, re.I):
+                    if xs[0].time is None and re.search(r"start|begin|birth|born|join|hire|commenc|employ", h, re.I):
                         mentioned = _mentioned([cc for j, cc in enumerate(r) if j != k], instructions)
                         anchors.append((not mentioned, xs[0].date, _label(r, {k})))
                     break
@@ -577,7 +580,8 @@ def _extract(state: str, instructions: str, options: list) -> _Builder:
             anchors = [a for a in anchors if not a[0]]
         for unnamed, d, lab in anchors[:3]:
             for n in ns:
-                B.add(1 if unnamed else 0, "years", (f"{lab}: " if lab else "") + f"{d.isoformat()} + {n} y = {add_years(d, n)}")
+                B.add(2 if unnamed else 0, "years", (f"{lab}: " if lab else "") + f"{d.isoformat()} + {n} y = {add_years(d, n)}",
+                      rank=-1)                         # ahead of option dates within priority 2
 
     # ---- unit conversions from the text's own "1 X = F Y" statements; L x W x H products
     factors = {}
@@ -616,7 +620,9 @@ def _extract(state: str, instructions: str, options: list) -> _Builder:
             B.add(2, "units", f"{v} {u1} = {fmt_dec(val * f)} {u2}")
             n_conv += 1
 
-    # ---- sums of bullet lists whose every item carries one amount in one currency
+    # ---- totals of dated bullet lists ("- 11 April 2023: GBP 21,399.36"): every item starts with a date and carries
+    # exactly one amount, all in one currency, with no quantity ("7 x USD 36.21"). Order/transaction logs whose items
+    # start with an ID are left out: their whole-list total mixes in declined or unrelated items (same as table columns).
     k = 0
     while k < len(state_lines):
         if re.match(r"^\s*[-*•]\s", state_lines[k]):
@@ -624,7 +630,10 @@ def _extract(state: str, instructions: str, options: list) -> _Builder:
             while j < len(state_lines) and re.match(r"^\s*[-*•]\s", state_lines[j]):
                 j += 1
             items = [parse_money(state_lines[i]) for i in range(k, j)]
-            if j - k >= 2 and all(len(it) == 1 for it in items) and len({it[0][0] for it in items}) == 1:
+            texts = [re.sub(r"^\s*[-*•]\s*", "", state_lines[i]) for i in range(k, j)]
+            dated = all((ds := find_dates(t)) and ds[0].start == 0 for t in texts)
+            qty = any(re.search(r"\d\s*[x×]\s|@|\bper\b", t) for t in texts)
+            if j - k >= 2 and dated and not qty and all(len(it) == 1 for it in items) and len({it[0][0] for it in items}) == 1:
                 head = state_lines[k - 1].strip() if k and state_lines[k - 1].strip().endswith(":") else ""
                 cur = items[0][0][0]
                 tot = sum(it[0][1] for it in items)

@@ -119,6 +119,18 @@ def test_iso_week_totals_count_shifts_by_start_week_and_clip_free_time_to_the_we
     assert "(Mon 18:00 to week end)" in h
 
 
+def test_an_earlier_shift_ending_inside_the_week_bounds_its_free_time():
+    st = ("Last shift of the previous week ended Mon 1 Jul 2024 06:00.\n| Date | Start | End |\n|---|---|---|\n"
+          "| Mon 1 Jul 2024 | 20:00 | 23:00 |\n| Thu 4 Jul 2024 | 20:00 | 23:00 |\n| Sun 7 Jul 2024 | 20:00 | 23:00 |\n")
+    h = H.compute_hints(_row(st))
+    assert "2024-07-01 Mon 20:00-23:00 = 3 h 00 min; rest before 14 h 00 min" in h
+    # free time starts at Mon 06:00, not Mon 00:00: Mon 06:00-20:00 = 14 h; Mon 23:00 -> Thu 20:00 = 69 h is the longest
+    assert "longest shift-free stretch inside it 69 h 00 min (Mon 23:00 to Thu 20:00)" in h
+    st2 = st.replace("Mon 1 Jul 2024 06:00.", "Mon 1 Jul 2024 06:00.").replace("| Thu 4 Jul 2024 | 20:00 | 23:00 |\n", "")
+    h2 = H.compute_hints(_row(st2 + "| Sun 7 Jul 2024 | 23:30 | 23:45 |\n"))
+    assert "longest shift-free stretch inside it 141 h 00 min (Mon 23:00 to Sun 20:00)" in h2
+
+
 def test_iso_week_across_a_year_boundary():
     st = ("| Date | In | Out |\n|---|---|---|\n| 2024-12-30 | 09:00 | 17:00 |\n| 2024-12-31 | 09:00 | 17:00 |\n"
           "| 2025-01-01 | 09:00 | 17:00 |\n")
@@ -172,11 +184,14 @@ def test_explicit_conversion_factors_and_dimension_products():
     assert "22 in = " not in h                                   # the triple is converted as a whole
 
 
-def test_bullet_list_total_only_when_every_item_has_one_amount_in_one_currency():
+def test_list_total_only_for_dated_items_with_one_amount_in_one_currency_and_no_quantity():
     st = "Payments received:\n- 11 April 2023: GBP 21,399.36\n- 4 June 2023: GBP 17,508.57\nOther:\n- a: GBP 1.00\n- b: EUR 2.00\n"
     h = H.compute_hints(_row(st))
     assert 'list "Payments received:" (2 items): total GBP 38,907.93' in h
     assert 'list "Other:"' not in h
+    undated = "Orders:\n- Order A: delivered 2 May 2025, GBP 5.00\n- Order B: delivered 3 May 2025, GBP 6.00\n"
+    qty = "Items:\n- 2 May 2025: 7 x USD 36.21\n- 3 May 2025: 8 x USD 11.51\n"
+    assert "Totals:" not in H.compute_hints(_row(undated)) and "Totals:" not in H.compute_hints(_row(qty))
 
 
 # ---- contract --------------------------------------------------------------------------------------------------

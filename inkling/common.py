@@ -125,23 +125,34 @@ def encode(tok, row: dict, codes: list[str], order: str = "identity", rng=None) 
 
 
 def collate(encs: list[dict], pad_id: int, device: str = "cuda"):
-    """Left-pad so the readout position is always the last column."""
+    """RIGHT-pad. Inkling's short convolutions / recurrent controllers run over pad tokens, so left padding
+    changed a row's logits by up to 3 depending on its batch. With right padding a causal model never sees
+    the pads before the readout; each row is read at its own last real token (batch["last"])."""
     import torch
     L = max(len(e["ids"]) for e in encs)
     ids = torch.full((len(encs), L), pad_id, dtype=torch.long)
     attn = torch.zeros((len(encs), L), dtype=torch.long)
     for b, e in enumerate(encs):
-        ids[b, L - len(e["ids"]):] = torch.tensor(e["ids"])
-        attn[b, L - len(e["ids"]):] = 1
+        ids[b, : len(e["ids"])] = torch.tensor(e["ids"])
+        attn[b, : len(e["ids"])] = 1
     nmax = max(e["n"] for e in encs)
     omask = torch.zeros((len(encs), nmax), dtype=torch.bool)
     for b, e in enumerate(encs):
         omask[b, : e["n"]] = True
     labels = torch.tensor([(-100 if e["label"] is None else e["label"]) for e in encs])
-    pad_left = torch.tensor([L - len(e["ids"]) for e in encs])
-    prefix_end = torch.tensor([L - len(e["ids"]) + e["prefix_len"] for e in encs])
+    pos = torch.arange(L).unsqueeze(0).expand(len(encs), L).contiguous()
+    last = torch.tensor([len(e["ids"]) - 1 for e in encs])
+    pad_left = torch.zeros(len(encs), dtype=torch.long)          # kept for variants that use it (always 0 now)
+    prefix_end = torch.tensor([e["prefix_len"] for e in encs])
     return {"ids": ids.to(device), "attn": attn.to(device), "omask": omask.to(device), "labels": labels.to(device),
-            "pad_left": pad_left.to(device), "prefix_end": prefix_end.to(device), "nmax": nmax, "encs": encs}
+            "pad_left": pad_left.to(device), "prefix_end": prefix_end.to(device), "nmax": nmax, "encs": encs,
+            "pos": pos.to(device), "last": last.to(device)}
+
+
+def take_last(hs, batch):
+    """(B, L, H) -> (B, H) at each row's last real token."""
+    import torch
+    return hs[torch.arange(hs.shape[0], device=hs.device), batch["last"]]
 
 
 # ----------------------------------------------------------------------------- data
@@ -202,10 +213,11 @@ def text_model(model):
 
 
 def last_hidden(model, batch, attention_mask=None):
-    """(B, H) normalised hidden state at the readout position (last column)."""
+    """(B, H) normalised hidden state at the readout position (each row's last real token)."""
     tm = text_model(model)
-    out = tm(input_ids=batch["ids"], attention_mask=batch["attn"] if attention_mask is None else attention_mask, use_cache=False)
-    return out.last_hidden_state[:, -1]
+    out = tm(input_ids=batch["ids"], attention_mask=batch["attn"] if attention_mask is None else attention_mask,
+             position_ids=batch["pos"], use_cache=False)
+    return take_last(out.last_hidden_state, batch)
 
 
 def find_lm_head(model):

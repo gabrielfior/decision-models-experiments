@@ -84,15 +84,15 @@ class PointerHead(nn.Module):
 def gather(model, batch):
     """(B, H) last-column state and (B, nmax, H) states at the option line ends, both float32."""
     tm = C.text_model(model)
-    hs = tm(input_ids=batch["ids"], attention_mask=batch["attn"], use_cache=False).last_hidden_state
+    hs = tm(input_ids=batch["ids"], attention_mask=batch["attn"], position_ids=batch["pos"], use_cache=False).last_hidden_state
     B, L = batch["ids"].shape
     nmax = batch["omask"].shape[1]
     pos = torch.zeros((B, nmax), dtype=torch.long)
     for b, e in enumerate(batch["encs"]):
-        pos[b, : e["n"]] = torch.tensor(e["opt_pos"], dtype=torch.long) + (L - len(e["ids"]))
+        pos[b, : e["n"]] = torch.tensor(e["opt_pos"], dtype=torch.long)          # right padding: no offset
     pos = pos.to(hs.device)
     h_opts = hs[torch.arange(B, device=hs.device)[:, None], pos]
-    return hs[:, -1].float(), h_opts.float()
+    return C.take_last(hs, batch).float(), h_opts.float()
 
 
 class Variant:
@@ -100,7 +100,10 @@ class Variant:
         tm = C.text_model(model)
         d = tm.config.hidden_size
         dev = next(tm.parameters()).device
-        self.head = PointerHead(d, width, zero_q=hybrid).to(device=dev, dtype=torch.float32)
+        with torch.random.fork_rng(devices=[]):   # seed-independent head init, so seed soups can average heads
+            torch.manual_seed(20261124)
+            self.head = PointerHead(d, width, zero_q=hybrid)
+        self.head = self.head.to(device=dev, dtype=torch.float32)
         self.readout = C.TokenReadout(model, code_ids, trainable=True) if hybrid else None
 
     encode = staticmethod(encode)

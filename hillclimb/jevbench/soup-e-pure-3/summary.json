@@ -1,0 +1,21 @@
+{
+ "description": "3-seed weight soup of E pointer (r-e-pure, h4-e-pure-s1, h4-e-pure-s2), exported decision-only (no lm_head)",
+ "run": "soup-e-pure-3",
+ "jev_official_plain": 198,
+ "jev_official_tta2": 199,
+ "dev_plain_acc": 0.804,
+ "harddev_plain_acc": 0.596,
+ "harddev_by_family": {
+  "synth_adversarial": "77/105",
+  "synth_ambiguous": "54/120",
+  "synth_judge": "52/75",
+  "synth_long_policy": "206/375",
+  "synth_multi_hop": "141/225",
+  "synth_probability": "103/120",
+  "synth_temporal_numeric": "121/300",
+  "synth_tradeoff": "140/180"
+ },
+ "has_lm_head": false,
+ "paired_vs_r-e-pure": "dev +17 (44 vs 27 discordant), p=0.057 -> keep",
+ "paired_vs_seed2": "dev +20 p=0.03; hard-dev +4 p=0.84"
+}

@@ -21,13 +21,13 @@ import numpy as np
 def fetch(run: str) -> dict:
     d = tempfile.mkdtemp()
     out = {}
-    for f in ("preds.json", "extra_preds.json"):
+    for f in ("preds.json", "extra_preds.json", "preds_sel.json"):
         r = subprocess.run(["uvx", "modal", "volume", "get", "inkling-data", f"runs/{run}/{f}", os.path.join(d, f)],
                            capture_output=True)
         if r.returncode == 0:
             for k, v in json.load(open(os.path.join(d, f))).items():
                 if v:
-                    out[k] = v
+                    out[k.removesuffix("_preds")] = v       # preds_sel.json (export --verify): dev_preds, harddev_preds
     return out
 
 

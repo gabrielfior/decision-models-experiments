@@ -52,3 +52,7 @@ so the incumbent's 888 may be a lucky seed. Launched h4: incumbent recipe with s
 | 2 | 784 | 890 | 197 / 196 |
 Seed spread: dev ±5, hard-dev ±13, Jev ±3. F pause (794/870/196) and rank 128 (790/869/194) sit inside it: plateau on single-seed changes.
 Next: 3-seed weight soup of E-pure (export.py --verify now also scores dev + hard-dev). Distill round h2 still running (preempted once).
+
+## 2026-11-24 16:4x — 3-seed soup of E pointer (soup-e-pure-3): new incumbent
+Decision-only export (no lm_head, verified). dev 804 (seeds 787/794/784), hard-dev 894 (888/864/890), Jev 198 plain / 199 tta2.
+Paired vs r-e-pure: dev +17, p=0.057 -> keep. Gains on selection; JevBench flat (198 -> 198/199), inside ±3 seed noise.

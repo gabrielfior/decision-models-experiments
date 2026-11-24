@@ -49,7 +49,8 @@
   "h1-f-e-k16",
   "h3-e-r128",
   "h4-e-pure-s1",
-  "h4-e-pure-s2"
+  "h4-e-pure-s2",
+  "soup-e-pure-3"
  ],
  "constraints": [
   "decision-only export (no lm_head)",
@@ -69,7 +70,7 @@
   "synth_runs": "keep f-c3-s0 and f-e-s0"
  },
  "incumbent": {
-  "run": "r-e-pure",
-  "why": "best hard-dev (0.592), dev 0.787; selector validated: hard-dev ranks B and D-p2 last, matching JevBench"
+  "run": "soup-e-pure-3",
+  "why": "3-seed soup: dev 0.804 (+17 vs r-e-pure, p=0.057), hard-dev 0.596, Jev 198/199; decision-only export verified (no lm_head)"
  }
 }

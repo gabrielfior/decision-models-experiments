@@ -123,3 +123,8 @@ The pre-registered rule, checked post hoc: the 2-pass dev result is within 2 poi
 - s/item comes from the shared `jev_s_per_item` (batch 8, two orders, B200, unmerged LoRA on attention and experts). Merging the LoRA would remove the roughly 50% adapter overhead from every fine-tuned row; the pass ratios should hold, since the zero-shot ratios match.
 - Costs are wall_h × $6.25 and exclude container start-up. My total spend is about $14 (2.13 h of B200 wall time across 8 jobs, $13.3, plus container start-up).
 - Pilot rows use n=200 dev rows; the comparison rows use n=1000. A0 was run by another agent and I read its metrics only.
+
+### Follow-up: 4 passes (run p2-d-p4-s0, 2026-11-24, untruncated states)
+- Same 30k comparison recipe with `--loop-passes 4`: dev 0.777 (A0 3-pass 0.775), JevBench 201/201 plain/tta2 (Brier 0.191/0.189).
+- The JevBench number is not comparable with A0's 186, which was scored with states truncated at 1024 tokens; the 3-pass zero-shot itself went 183 -> 196 after that fix.
+- Dev is flat, so an extra pass buys nothing measurable at +33% layer applications. Not pursued.

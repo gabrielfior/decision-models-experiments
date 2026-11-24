@@ -113,3 +113,7 @@ These are the runs in the summary table at the top. post0's exact flags were `--
 - **Shared flag:** `pilot-post0-hlr3e4` used `--head-lr`. It is a diagnostic only, not a comparison config.
 - **Overlap with D:** cut (ii) uses D's loop-count lever.
 - **Spend:** about $28 in total, covering 15 jobs and 4.0 B200 GPU-hours, under the $60 cap.
+
+### Control without synthetic data (run f-c3-nosynth-s0, 2026-11-24, untruncated states)
+- `--variant c_midlayer --post-keep 3 --rows train9k9,open:20000` (~30k rows): dev 0.798, JevBench 198/197 plain/tta2 (Brier 0.192/0.194).
+- This is the reference for the synthetic-data runs f-c3-s0 / f-e-s0 (train9k9,open:20000,synth).

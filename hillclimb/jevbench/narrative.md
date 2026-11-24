@@ -38,3 +38,7 @@ dev 0.794 vs 0.787 (paired +7, p=0.49), hard-dev 0.580 vs 0.592 (-18 items), Jev
 ## round h2 launched: E pointer + DeepSeek distill (8,382 rows) replacing 18k open rows (train9k9,open:12000,distill), soft-weight 0.5.
 Teacher check: 97.4% on 310 hard-dev rows (temporal_numeric 60/60, long_policy 55/60); votes near-unanimous, so soft targets ~ smoothed one-hots.
 ## round h3 launched in parallel: E pointer, LoRA rank 128 (recipe tuning), 30k rows
+
+## 2026-11-24 14:2x — round h3: E pointer, LoRA rank 128
+dev 0.790 vs 0.787, hard-dev 0.579 vs 0.592, Jev 194/195 vs 198/197. No gain: reverted. h1 and h3 both land at hard-dev ~870,
+so the incumbent's 888 may be a lucky seed. Launched h4: incumbent recipe with seeds 1 and 2 (noise estimate, and the soup ingredients if E-pure stays best).

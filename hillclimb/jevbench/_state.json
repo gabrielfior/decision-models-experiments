@@ -46,7 +46,8 @@
   "p2-r-e-pure",
   "p1-c3-synth",
   "p1-e-synth",
-  "h1-f-e-k16"
+  "h1-f-e-k16",
+  "h3-e-r128"
  ],
  "constraints": [
   "decision-only export (no lm_head)",

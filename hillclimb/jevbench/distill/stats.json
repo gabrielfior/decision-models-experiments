@@ -423,7 +423,24 @@
    "est_gpu_cost": 3.671476183507177
   }
  ],
- "cost_usd": null,
+ "cost_usd": {
+  "task_cap_usd": 150,
+  "billed_usd_through_14:00_UTC": 87.06,
+  "estimated_unbilled_usd_14:00-14:35_UTC": 17.4,
+  "estimated_total_usd": 104.5,
+  "basis": "Modal hourly billing rows of app 'inkling-distill' (complete hours) + wall time x $17.1/h (2x B300 $14.20 + 256 GiB RAM + 16 CPU, verified against the 11:00 UTC bill) for the last partial hour",
+  "per_run_wall_min": {
+   "download+probes": "~$0.3 billed",
+   "pilot1": 15.5,
+   "fullA": 158.2,
+   "fullB": 146.0,
+   "fullC": 41.5
+  },
+  "llm_tokens_usd": 0.0,
+  "workspace_compute_at_start": 277.72,
+  "global_stop": 803.65,
+  "volume_storage_note": "volume inkling-distill holds the 510 GB weights + logs (~$46/month at $0.09/GB-month; not compute, not deleted)"
+ },
  "latency_s": {
   "author": {
    "n": 10820,
@@ -452,5 +469,58 @@
    "max": 288.73,
    "mean": 41.6
   }
+ },
+ "shortcut_check": {
+  "what": "no-state baselines fit on train, scored on dev (TF-IDF + logistic regression; choice: per-option scorer on key+description only; noul/score: instructions + option descriptions)",
+  "choice_options_only_dev_acc": 0.389,
+  "choice_chance": 0.229,
+  "choice_gold_is_longest_train": 0.279,
+  "choice_gold_is_longest_dev": 0.266,
+  "choice_longest_chance": 0.235,
+  "noul_no_state_dev_acc": 0.698,
+  "noul_majority_dev_acc": 0.562,
+  "score_no_state_dev_acc": 0.193,
+  "score_majority_dev_acc": 0.263,
+  "choice_options_only_dev_acc_by_family": {
+   "distill_adversarial": [
+    0.261,
+    23
+   ],
+   "distill_ambiguous": [
+    0.464,
+    28
+   ],
+   "distill_long_policy": [
+    0.565,
+    46
+   ],
+   "distill_multi_hop": [
+    0.375,
+    80
+   ],
+   "distill_probability": [
+    0.556,
+    36
+   ],
+   "distill_temporal_numeric": [
+    0.245,
+    102
+   ],
+   "distill_tradeoff": [
+    0.452,
+    42
+   ]
+  },
+  "reading": "options/instructions alone beat chance: choice 0.389 vs 0.229 (long_policy 0.57, probability 0.56), noul 0.698 vs majority 0.562; score none. The author wrote the options knowing the answer, so some rows are partly answerable without the state."
+ },
+ "disclosures": {
+  "prompt_example_echo_rows": 95,
+  "prompt_example_echo_detail": "77 rows use the option key approve_with_conditions and 24 the description 'approve the claim in full' (both example phrases from the author prompt I wrote)",
+  "real_place_or_product_mentions": "states mention real places/products in a minority of rows (England 63, Python 97, PostgreSQL 58, Wales 39, London 30, Sweden 21; single mentions of IBM/Oracle/Microsoft/Google/AWS/Azure/Airbnb); organisations and people are fictional seeds",
+  "identifier_artifact": "'4471' appears in 28% of train states (e.g. INC-4471, CN-4471): a teacher habit, not tied to labels",
+  "long_policy_words": "parser floor 1,400 words (brief asked 1,500-4,500; the 5,800-token cap allows ~3,500 words)",
+  "dev_mix": "dev long_policy 15.4% vs train 19.3% (the long_policy top-up run fullC was train-only)",
+  "family_description_sources": "jevbench/README.md, jevbench/datasets/HARD-TIER.md authoring spec (descriptions only), inkling/build_synth_data.py docstrings; every prompt string was checked against the contamination gate (0 hits)",
+  "engine_note": "Modal's per-token Model API for this checkpoint needed a workspace proxy token; creating one was denied, so the teacher was self-hosted with vLLM 0.34.0 on 2x B300 in app inkling-distill"
  }
 }

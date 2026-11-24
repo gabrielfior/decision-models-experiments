@@ -98,8 +98,13 @@ def main(argv=None):
     pad = tok.pad_token_id if tok.pad_token_id is not None else 0
 
     rows = []
-    for s in a.rows.split(","):
-        rows += C.load_rows(s)
+    for s in a.rows.split(","):                      # "split" or "split:N" (deterministic N-row sample of that split)
+        name, _, cap = s.partition(":")
+        part = C.load_rows(name)
+        if cap and int(cap) < len(part):
+            sel = np.random.default_rng(20261124).choice(len(part), int(cap), replace=False)
+            part = [part[i] for i in sorted(sel)]
+        rows += part
     rows = [r for r in rows if r["label"] is not None]
     if a.max_rows:
         rows = [rows[i] for i in rng.choice(len(rows), min(a.max_rows, len(rows)), replace=False)]

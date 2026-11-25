@@ -1,0 +1,219 @@
+{
+ "model_id": "google/gemma-4-26B-A4B-it",
+ "temps": {
+  "noul": 6.131687751157992,
+  "choice": 4.025563238858656,
+  "score": 7.492132486652033
+ },
+ "dev_plain": {
+  "n": 1000,
+  "n_correct": 738,
+  "acc": 0.738,
+  "brier": 0.37028463046786475,
+  "by_type": {
+   "choice": "257/343",
+   "noul": "302/332",
+   "score": "179/325"
+  }
+ },
+ "dev_by_family": {
+  "agnews": "181/206",
+  "amazon": "74/142",
+  "banking77": "43/56",
+  "boolq": "58/70",
+  "compositional": "60/110",
+  "dbpedia14": "44/46",
+  "imdb": "59/61",
+  "mnli": "50/58",
+  "sst5": "60/116",
+  "yelp": "109/135"
+ },
+ "harddev_plain": {
+  "n": 1500,
+  "n_correct": 635,
+  "acc": 0.42333333333333334,
+  "brier": 0.6602132289442345,
+  "by_type": {
+   "choice": "329/992",
+   "noul": "274/447",
+   "score": "32/61"
+  }
+ },
+ "harddev_by_family": {
+  "synth_adversarial": "79/105",
+  "synth_ambiguous": "45/120",
+  "synth_judge": "44/75",
+  "synth_long_policy": "164/375",
+  "synth_multi_hop": "77/225",
+  "synth_probability": "28/120",
+  "synth_temporal_numeric": "97/300",
+  "synth_tradeoff": "101/180"
+ },
+ "jev_official_plain": {
+  "accuracy": 0.7792207792207793,
+  "n_correct": 180,
+  "n_scorable": 231,
+  "brier_mean": 0.2743665442925753,
+  "ece": {
+   "bins": [
+    {
+     "accuracy": null,
+     "hi": 0.1,
+     "lo": 0.0,
+     "mean_confidence": null,
+     "n": 0
+    },
+    {
+     "accuracy": null,
+     "hi": 0.2,
+     "lo": 0.1,
+     "mean_confidence": null,
+     "n": 0
+    },
+    {
+     "accuracy": 0.0,
+     "hi": 0.3,
+     "lo": 0.2,
+     "mean_confidence": 0.24351855008530598,
+     "n": 1
+    },
+    {
+     "accuracy": 0.2,
+     "hi": 0.4,
+     "lo": 0.3,
+     "mean_confidence": 0.3553362710224487,
+     "n": 10
+    },
+    {
+     "accuracy": 0.29411764705882354,
+     "hi": 0.5,
+     "lo": 0.4,
+     "mean_confidence": 0.4524861382541223,
+     "n": 17
+    },
+    {
+     "accuracy": 0.4864864864864865,
+     "hi": 0.6,
+     "lo": 0.5,
+     "mean_confidence": 0.5466483480091067,
+     "n": 37
+    },
+    {
+     "accuracy": 0.68,
+     "hi": 0.7,
+     "lo": 0.6,
+     "mean_confidence": 0.6555861944638689,
+     "n": 25
+    },
+    {
+     "accuracy": 0.9473684210526315,
+     "hi": 0.8,
+     "lo": 0.7,
+     "mean_confidence": 0.7672662926212989,
+     "n": 19
+    },
+    {
+     "accuracy": 0.9615384615384616,
+     "hi": 0.9,
+     "lo": 0.8,
+     "mean_confidence": 0.8481430605427602,
+     "n": 26
+    },
+    {
+     "accuracy": 0.9895833333333334,
+     "hi": 1.0,
+     "lo": 0.9,
+     "mean_confidence": 0.9644854367296986,
+     "n": 96
+    }
+   ],
+   "ece": 0.06971904140866925,
+   "n": 231
+  },
+  "schema_validity": 1.0
+ },
+ "jev_official_tta2": {
+  "accuracy": 0.8138528138528138,
+  "n_correct": 188,
+  "n_scorable": 231,
+  "brier_mean": 0.2545958723623087,
+  "ece": {
+   "bins": [
+    {
+     "accuracy": null,
+     "hi": 0.1,
+     "lo": 0.0,
+     "mean_confidence": null,
+     "n": 0
+    },
+    {
+     "accuracy": null,
+     "hi": 0.2,
+     "lo": 0.1,
+     "mean_confidence": null,
+     "n": 0
+    },
+    {
+     "accuracy": 0.14285714285714285,
+     "hi": 0.3,
+     "lo": 0.2,
+     "mean_confidence": 0.25632898246880675,
+     "n": 7
+    },
+    {
+     "accuracy": 0.25,
+     "hi": 0.4,
+     "lo": 0.3,
+     "mean_confidence": 0.3495029939611598,
+     "n": 28
+    },
+    {
+     "accuracy": 0.7222222222222222,
+     "hi": 0.5,
+     "lo": 0.4,
+     "mean_confidence": 0.43595122258757446,
+     "n": 18
+    },
+    {
+     "accuracy": 0.75,
+     "hi": 0.6,
+     "lo": 0.5,
+     "mean_confidence": 0.5513801104279168,
+     "n": 20
+    },
+    {
+     "accuracy": 0.8125,
+     "hi": 0.7,
+     "lo": 0.6,
+     "mean_confidence": 0.6543596814499014,
+     "n": 16
+    },
+    {
+     "accuracy": 0.9523809523809523,
+     "hi": 0.8,
+     "lo": 0.7,
+     "mean_confidence": 0.766262889730312,
+     "n": 21
+    },
+    {
+     "accuracy": 0.9583333333333334,
+     "hi": 0.9,
+     "lo": 0.8,
+     "mean_confidence": 0.846358512398544,
+     "n": 24
+    },
+    {
+     "accuracy": 0.9896907216494846,
+     "hi": 1.0,
+     "lo": 0.9,
+     "mean_confidence": 0.9630729034311027,
+     "n": 97
+    }
+   ],
+   "ece": 0.10568706049845218,
+   "n": 231
+  },
+  "schema_validity": 1.0
+ },
+ "wall_s": 1765.5630686283112
+}

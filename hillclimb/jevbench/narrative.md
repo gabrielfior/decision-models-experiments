@@ -92,3 +92,24 @@ Analysis from results.jsonl probabilities only (no item text). Scripts: scratchp
    72% LLM-written from task specs (writer not named), vs our 30k rows (~580x). Self-reported 26B-A4B 92.6 (~214), E2B 87.4 (~202).
 Conclusion: at our data scale the score is the torso's zero-shot score + ~2. Inkling is a mid-pack zero-shot torso and an expensive one to train
 (looped layers; 30k rows = 2.3 h / ~$14 on B200), which makes the data-scale route that lifted Strands costly. Distillation (h2) was never measured.
+
+## 2026-11-25 — option 1: zero-shot torso screen (inkling/torso_screen.py, our prompt in each model's chat template, thinking off)
+| torso (frozen) | dev | hard-dev | Jev plain / tta2 |
+|---|---|---|---|
+| Inkling-2-Mini (baseline) | 722 | 794 | 196 / 196 |
+| gemma-4-12B-it | 720 | 535 | 170 / 178 |
+| gemma-4-26B-A4B-it (Strands v2 torso) | 738 | 635 | 180 / 188 |
+| gemma-4-31B-it | 760 | 677 | **202 / 205** |
+Qwen3.8-Flash-Next skipped (180B params). Gemma is weak on our code-generated hard-dev (choice rows near chance) but
+31B beats every trained Inkling run on Jev untrained. Leaderboard frozen numbers (Cygnet 12B 203) used other prompts.
+
+## 2026-11-25 — option 2: cross-torso ensemble (hillclimb/ensemble.py, weight on dev+hard-dev only)
+| ensemble | w_inkling (selected) | dev | hard-dev | Jev plain / tta2 |
+|---|---|---|---|---|
+| soup + gemma-4-12B | 1.0 | 804 | 894 | 198 / 199 (no gain) |
+| soup + gemma-4-26B-A4B | 1.0 | 804 | 894 | 198 / 199 (no gain) |
+| soup + gemma-4-31B | 0.6 | 796 | 909 | **208 / 207** |
+Sensitivity (reported, not used for selection): Jev plain across w = 0..1: 202 205 211 211 211 209 208 203 202 201 198,
+so any w in 0.1-0.7 gives 203-211. The two torsos make different errors; the ensemble beats both members.
+Decision-only: both members read only option-code logits; a shipped Gemma member needs the same export as Inkling
+(keep lm_head rows for the 255 codes only). Not yet built. Spend $616 of $800.

@@ -113,3 +113,16 @@ Sensitivity (reported, not used for selection): Jev plain across w = 0..1: 202 2
 so any w in 0.1-0.7 gives 203-211. The two torsos make different errors; the ensemble beats both members.
 Decision-only: both members read only option-code logits; a shipped Gemma member needs the same export as Inkling
 (keep lm_head rows for the 255 codes only). Not yet built. Spend $616 of $800.
+
+## 2026-11-27 — base-model investigation: four more torsos (zero-shot screen + ensemble with the soup)
+Candidates from the JevBench v1.4.2 board and HF listings; same harness as above. Skipped: Qwen3.8-Flash-Next (180B),
+GigaChat4-37B-A4B (remote code, non-open license), Raon-1-mini (remote code, 2 days old), diffusiongemma (diffusion LM).
+| torso (frozen) | dev | hard-dev | Jev plain / tta2 | soup + torso: w_inkling, dev, hard-dev, Jev plain / tta2 |
+|---|---|---|---|---|
+| Qwen3.8-27B | 743 | 763 | **198 / 200** | 0.9, 807, 900, 200 / 199 |
+| Qwen3.6-35B-A3B | 735 | 633 | 189 / 186 | 1.0 (no gain) |
+| granite-4.2-30b | 717 | 657 | 183 / 184 | 1.0 (no gain) |
+| Nanbeige4.3-33B | 691 | 713 | 186 / 186 | 1.0 (no gain) |
+Qwen3.8-27B is the best new zero-shot torso on Jev and hard-dev (choice 477/992 vs gemma-4-31B 361/992), but its errors overlap
+Inkling's, so the dev-selected weight barely uses it (+2 Jev). gemma-4-31B stays the best single torso (202/205) and best
+partner (208/207). Full table in docs/base-model-screen.md.

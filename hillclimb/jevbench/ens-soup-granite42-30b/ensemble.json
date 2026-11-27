@@ -1,0 +1,252 @@
+{
+ "a": "/private/tmp/claude-501/-Users-gabrielfior-code-decision-models-experiments/3a17d66b-e2b0-4dd1-b204-dfc1b316a56e/scratchpad/why/vol/preds_p3.json",
+ "b": "/private/tmp/claude-501/-Users-gabrielfior-code-decision-models-experiments/3a17d66b-e2b0-4dd1-b204-dfc1b316a56e/scratchpad/why/vol/granite42-30b_preds.json",
+ "selection": [
+  {
+   "w": 0.0,
+   "dev": 717,
+   "harddev": 657,
+   "sum": 1374,
+   "nll": 1.9393626278159712
+  },
+  {
+   "w": 0.1,
+   "dev": 721,
+   "harddev": 681,
+   "sum": 1402,
+   "nll": 1.8011180608354431
+  },
+  {
+   "w": 0.2,
+   "dev": 734,
+   "harddev": 708,
+   "sum": 1442,
+   "nll": 1.7083009397536584
+  },
+  {
+   "w": 0.3,
+   "dev": 744,
+   "harddev": 752,
+   "sum": 1496,
+   "nll": 1.6352873099294634
+  },
+  {
+   "w": 0.4,
+   "dev": 759,
+   "harddev": 789,
+   "sum": 1548,
+   "nll": 1.5751872593332534
+  },
+  {
+   "w": 0.5,
+   "dev": 772,
+   "harddev": 833,
+   "sum": 1605,
+   "nll": 1.5247450012645447
+  },
+  {
+   "w": 0.6,
+   "dev": 783,
+   "harddev": 876,
+   "sum": 1659,
+   "nll": 1.4821741760540608
+  },
+  {
+   "w": 0.7,
+   "dev": 797,
+   "harddev": 891,
+   "sum": 1688,
+   "nll": 1.4464833940954789
+  },
+  {
+   "w": 0.8,
+   "dev": 796,
+   "harddev": 895,
+   "sum": 1691,
+   "nll": 1.417246431864167
+  },
+  {
+   "w": 0.9,
+   "dev": 798,
+   "harddev": 893,
+   "sum": 1691,
+   "nll": 1.3946299021115636
+  },
+  {
+   "w": 1.0,
+   "dev": 804,
+   "harddev": 894,
+   "sum": 1698,
+   "nll": 1.3799228476664362
+  }
+ ],
+ "w": 1.0,
+ "jev_official_plain": {
+  "accuracy": 0.8571428571428571,
+  "n_correct": 198,
+  "n_scorable": 231,
+  "brier_mean": 0.18688050834199793,
+  "ece": {
+   "bins": [
+    {
+     "accuracy": null,
+     "hi": 0.1,
+     "lo": 0.0,
+     "mean_confidence": null,
+     "n": 0
+    },
+    {
+     "accuracy": null,
+     "hi": 0.2,
+     "lo": 0.1,
+     "mean_confidence": null,
+     "n": 0
+    },
+    {
+     "accuracy": 0.25,
+     "hi": 0.3,
+     "lo": 0.2,
+     "mean_confidence": 0.2663650578271046,
+     "n": 4
+    },
+    {
+     "accuracy": 0.2222222222222222,
+     "hi": 0.4,
+     "lo": 0.3,
+     "mean_confidence": 0.3448171741562616,
+     "n": 9
+    },
+    {
+     "accuracy": 0.6666666666666666,
+     "hi": 0.5,
+     "lo": 0.4,
+     "mean_confidence": 0.45186522354161723,
+     "n": 9
+    },
+    {
+     "accuracy": 0.5294117647058824,
+     "hi": 0.6,
+     "lo": 0.5,
+     "mean_confidence": 0.5465731716809725,
+     "n": 17
+    },
+    {
+     "accuracy": 0.7272727272727273,
+     "hi": 0.7,
+     "lo": 0.6,
+     "mean_confidence": 0.6532222937177387,
+     "n": 22
+    },
+    {
+     "accuracy": 0.5714285714285714,
+     "hi": 0.8,
+     "lo": 0.7,
+     "mean_confidence": 0.7448602352897131,
+     "n": 7
+    },
+    {
+     "accuracy": 1.0,
+     "hi": 0.9,
+     "lo": 0.8,
+     "mean_confidence": 0.8531012291325617,
+     "n": 14
+    },
+    {
+     "accuracy": 0.9798657718120806,
+     "hi": 1.0,
+     "lo": 0.9,
+     "mean_confidence": 0.9780818328732442,
+     "n": 149
+    }
+   ],
+   "ece": 0.03705321465231706,
+   "n": 231
+  },
+  "schema_validity": 1.0
+ },
+ "jev_official_tta2": {
+  "accuracy": 0.8614718614718615,
+  "n_correct": 199,
+  "n_scorable": 231,
+  "brier_mean": 0.18014812129650715,
+  "ece": {
+   "bins": [
+    {
+     "accuracy": null,
+     "hi": 0.1,
+     "lo": 0.0,
+     "mean_confidence": null,
+     "n": 0
+    },
+    {
+     "accuracy": null,
+     "hi": 0.2,
+     "lo": 0.1,
+     "mean_confidence": null,
+     "n": 0
+    },
+    {
+     "accuracy": 0.0,
+     "hi": 0.3,
+     "lo": 0.2,
+     "mean_confidence": 0.2538130040414112,
+     "n": 5
+    },
+    {
+     "accuracy": 0.25,
+     "hi": 0.4,
+     "lo": 0.3,
+     "mean_confidence": 0.34403581754556956,
+     "n": 8
+    },
+    {
+     "accuracy": 0.75,
+     "hi": 0.5,
+     "lo": 0.4,
+     "mean_confidence": 0.4661975763196703,
+     "n": 8
+    },
+    {
+     "accuracy": 0.5,
+     "hi": 0.6,
+     "lo": 0.5,
+     "mean_confidence": 0.5436963502296437,
+     "n": 18
+    },
+    {
+     "accuracy": 0.8095238095238095,
+     "hi": 0.7,
+     "lo": 0.6,
+     "mean_confidence": 0.6600153869030981,
+     "n": 21
+    },
+    {
+     "accuracy": 0.7272727272727273,
+     "hi": 0.8,
+     "lo": 0.7,
+     "mean_confidence": 0.7531057893220692,
+     "n": 11
+    },
+    {
+     "accuracy": 1.0,
+     "hi": 0.9,
+     "lo": 0.8,
+     "mean_confidence": 0.8670426155652069,
+     "n": 11
+    },
+    {
+     "accuracy": 0.9798657718120806,
+     "hi": 1.0,
+     "lo": 0.9,
+     "mean_confidence": 0.9770021551696453,
+     "n": 149
+    }
+   ],
+   "ece": 0.04498422476290528,
+   "n": 231
+  },
+  "schema_validity": 1.0
+ },
+ "jev_local_w0.0": 183,
+ "jev_local_w1.0": 198
+}
